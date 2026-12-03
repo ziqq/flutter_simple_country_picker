@@ -7,59 +7,46 @@ on:
     branches:
       - "main"
       - "master"
-      #- "dev"
-      #- "develop"
-      #- "feature/**"
-      #- "bugfix/**"
-      #- "hotfix/**"
-      #- "support/**"
     paths:
+      - .github/workflows/*.yml
+      - "tool/**"
+      - "assets/**"
       - "lib/**.dart"
       - "test/**.dart"
       - "test/fixtures/**"
-      - "tool/**"
-      - "assets/**"
-      - "example/**.dart"
-      - .github/workflows/*.yml
       - "pubspec.yaml"
-      - "example/pubspec.yaml"
+      - "example/**.dart"
       - "example/Makefile"
-      - "Makefile"
+      - "example/pubspec.yaml"
       - "justfile"
+      - "Makefile"
       - "mise.toml"
       - "mise.lock"
   pull_request:
     branches:
       - "main"
       - "master"
-      - "dev"
-      - "develop"
-      - "development"
-      - "feature/**"
-      - "bugfix/**"
-      - "hotfix/**"
-      - "support/**"
     paths:
+      - .github/workflows/*.yml
+      - "tool/**"
+      - "assets/**"
       - "lib/**.dart"
       - "test/**.dart"
       - "test/fixtures/**"
-      - "tool/**"
-      - "assets/**"
-      - "example/**.dart"
-      - .github/workflows/*.yml
       - "pubspec.yaml"
-      - "example/pubspec.yaml"
+      - "example/**.dart"
       - "example/Makefile"
-      - "Makefile"
+      - "example/pubspec.yaml"
       - "justfile"
+      - "Makefile"
       - "mise.toml"
       - "mise.lock"
 
 permissions:
-  actions: read
   id-token: write
   contents: read
   checks: write
+  actions: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
