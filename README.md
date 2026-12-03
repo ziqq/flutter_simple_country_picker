@@ -421,7 +421,7 @@ cover 238 countries. HM, GS and VA retain the bundled mask as a soft fallback;
 number-prefix transforms that add or rewrite digits are not implemented.
 Metadata comes from pinned Apache-2.0 libphonenumber data; generation is in
 `tool/dart/generate_phone_rules.dart`, with attribution under `assets/licenses/`.
-Run `fvm dart run tool/dart/generate_phone_rules.dart` to regenerate, or
+Run `mise exec -- just generate-phone-rules` to regenerate, or
 add `--metadata /path/PhoneNumberMetadata.xml --check` for an offline check.
 The generator verifies the pinned XML SHA-256 and runs the pinned Dart formatter
 before writing or comparing the output.

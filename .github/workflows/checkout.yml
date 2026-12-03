@@ -23,6 +23,9 @@ on:
       - .github/workflows/*.yml
       - "pubspec.yaml"
       - "example/pubspec.yaml"
+      - "example/Makefile"
+      - "Makefile"
+      - "justfile"
       - "mise.toml"
       - "mise.lock"
   pull_request:
@@ -46,6 +49,9 @@ on:
       - .github/workflows/*.yml
       - "pubspec.yaml"
       - "example/pubspec.yaml"
+      - "example/Makefile"
+      - "Makefile"
+      - "justfile"
       - "mise.toml"
       - "mise.lock"
 
@@ -83,6 +89,7 @@ jobs:
           sparse-checkout: |
             .github
             pubspec.yaml
+            justfile
             mise.toml
             mise.lock
             assets
@@ -135,7 +142,7 @@ jobs:
 
       - name: Check flutter version
         id: check-flutter-version
-        run: flutter --version
+        run: just version
         timeout-minutes: 1
 
       - name: Restore Pub modules
@@ -153,16 +160,6 @@ jobs:
           export PATH="$PATH":"$HOME/.pub-cache/bin"
           echo "${HOME}/.pub-cache/bin" >> $GITHUB_PATH
 
-      # - name: Install dependencies
-      #   run: flutter pub get
-
-      # - name: Install Dependencies
-      #   id: install-dependencies
-      #   timeout-minutes: 2
-      #   run: |
-      #     apt-get update && apt-get install -y lcov
-      #     flutter pub get --no-example
-
       - name: Install Dependencies
         id: install-dependencies
         shell: bash
@@ -171,7 +168,7 @@ jobs:
           sudo apt-get install -y lcov libvulkan1 mesa-vulkan-drivers
           echo /home/runner/.pub-cache/bin >> $GITHUB_PATH
           flutter config --no-cli-animations --no-analytics
-          flutter pub get
+          just get
 
       - name: Save Pub modules
         id: cache-pub-save
@@ -183,53 +180,26 @@ jobs:
 
       - name: Run dependency validator
         timeout-minutes: 1
-        run: |
-          dart pub global activate dependency_validator
-          dart pub global run dependency_validator:dependency_validator
+        run: just check-dependencies
 
       - name: Check format
         id: check-format
         timeout-minutes: 1
-        run: |
-          find lib test example/integration_test tool/dart/generate_json.dart tool/dart/generate_phone_rules.dart \
-          -path '*/generated/*' -prune -o \
-          -type f -name '*.dart' \
-          ! -name '*.*.dart' \
-          ! -name 'messages_.*.dart' \
-          ! -name 'l10n.dart' \
-          -print0 |
-          xargs -0 dart format --set-exit-if-changed --line-length 80 -o none
+        run: just format-check
 
       - name: Check for Warnings
         id: check-analyzer
         timeout-minutes: 1
-        run: |
-          flutter analyze --fatal-warnings --no-fatal-infos lib/ test/ example/integration_test/ tool/dart/generate_json.dart tool/dart/generate_phone_rules.dart
+        run: just analyze
 
       - name: Unit & Widget tests
-        run: |
-          flutter test --coverage --concurrency=40 test/flutter_simple_country_picker_test.dart
+        run: just test-unit --concurrency=40
 
       - name: Scroll edge rendering tests
-        working-directory: example
-        run: |
-          for assets in bundled missing incompatible-separation incompatible-contributions; do
-            flutter test --no-pub --enable-impeller --dart-define=PICKER_TEST_SCROLL_EDGE=true \
-              --dart-define="PICKER_TEST_SCROLL_EDGE_ASSETS=$assets" \
-              --coverage --coverage-package '^flutter_simple_country_picker$' \
-              --coverage-path "../coverage/scroll-edge-$assets.lcov" \
-              ../test/widget_test/country_picker_scroll_edge_test.dart
-          done
+        run: just test-scroll-edge
 
       - name: Merge scroll edge coverage
-        run: |
-          traces=(--add-tracefile coverage/lcov.info)
-          for report in coverage/scroll-edge-*.lcov; do
-            normalized="${report%.lcov}.info"
-            sed 's#^SF:\.\./lib/#SF:lib/#' "$report" > "$normalized"
-            traces+=(--add-tracefile "$normalized")
-          done
-          lcov "${traces[@]}" --output-file coverage/lcov.info
+        run: just coverage-merge
 
       - name: Upload coverage report
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
@@ -288,14 +258,13 @@ jobs:
           }
 
       - name: Check Flutter version
-        run: mise exec -- flutter --version
+        run: just version
 
       - name: Install dependencies
-        run: mise exec -- flutter pub get
+        run: just get
 
       - name: Build Windows example
-        working-directory: example
-        run: mise exec -- flutter build windows --release
+        run: just example-build-windows
 
       - name: Check bundled flag font
         shell: pwsh
@@ -308,11 +277,7 @@ jobs:
           }
 
       - name: Check native flag rendering
-        working-directory: example
-        shell: pwsh
-        run: |
-          mise exec -- flutter drive --target=integration_test/windows_flags_test.dart --driver=test_driver/native_flags.dart -d windows
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        run: just example-test-windows
 
       - name: Upload flag screenshots
         if: always()

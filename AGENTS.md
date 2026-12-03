@@ -33,7 +33,7 @@ Treat this repository as a **published package**, not an app-first codebase.
 
 ### Toolchain (pre-installed on the VM snapshot)
 
-- **Flutter**: managed via [mise](https://mise.jdx.dev/) and pinned in `mise.toml` (locked in `mise.lock`). Run `mise install` (or `make setup`) after cloning or when `mise.toml` changes. CI installs the same version with `jdx/mise-action`.
+- **Flutter and Just**: managed via [mise](https://mise.jdx.dev/) and pinned in `mise.toml` and `mise.lock`. Run `mise install` after cloning or when `mise.toml` changes. CI installs the same versions with `jdx/mise-action`.
 - **Android SDK**: `$HOME/Android/Sdk` with latest platforms, build-tools, emulator, and an x86_64 system image. Set `ANDROID_HOME` and point Flutter at it with `flutter config --android-sdk "$ANDROID_HOME"`.
 - **JDK 21**: OpenJDK 21 (`JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64`).
 
@@ -43,7 +43,7 @@ From repo root:
 
 ```bash
 mise install
-mise exec -- flutter pub get
+mise exec -- just get
 ```
 
 The VM update script runs the dependency refresh steps above automatically.
@@ -52,17 +52,20 @@ The VM update script runs the dependency refresh steps above automatically.
 
 | Task | Command |
 |------|---------|
-| Full local validation | `make ci` |
-| Unit and widget tests | `make test-unit` |
-| Analyze package | `make analyze` |
-| Format code | `make format` |
-| Regenerate JSON mirror | `make generate-json` |
-| Dry-run publish checks | `make check` |
-| Get dependencies | `make get` |
+| Full local validation | `mise exec -- just precommit` |
+| Unit and widget tests | `mise exec -- just test-unit` |
+| Analyze package | `mise exec -- just analyze` |
+| Check formatting | `mise exec -- just format-check` |
+| Format code | `mise exec -- just format` |
+| Regenerate JSON mirror | `mise exec -- just generate-json` |
+| Dry-run publish checks | `mise exec -- just check` |
+| Get dependencies | `mise exec -- just get` |
+
+Both Makefiles delegate to the same recipes for compatibility.
 
 ### Testing expectations
 
-- Prefer focused test runs first, then use `make test-unit` when validating the full package test suite.
+- Prefer focused test runs first, then use `mise exec -- just test-unit` when validating the full package test suite.
 - Keep tests grouped semantically by the method, getter, or behavior under test.
 - Prefer minimal unit coverage additions over production changes when the goal is to raise coverage without changing behavior.
 - When changing widget behavior, ensure both unit-level and widget-level expectations still hold.
@@ -74,7 +77,7 @@ The VM update script runs the dependency refresh steps above automatically.
 - After editing the Dart dataset, run:
 
 ```bash
-make generate-json
+mise exec -- just generate-json
 ```
 
 - Do not replace the bundled phone-oriented dataset with a generic country metadata source unless the phone parsing and formatting behavior remains intact.
@@ -109,12 +112,12 @@ make generate-json
 
 - Update `CHANGELOG.md` for user-visible package changes.
 - Keep README examples aligned with the actual exported API.
-- Run `make ci` before declaring release readiness.
+- Run `mise exec -- just precommit` before declaring release readiness.
 - Treat `dart analyze` issues and `pub publish --dry-run` failures as release blockers.
 - Informational messages about newer incompatible dependency versions are not blockers by themselves.
 
 ### Notes for agents
 
-- Run Flutter and Dart through mise (`mise exec -- flutter ...`, `mise exec -- dart ...`), matching the repository Makefile, so local results match CI (formatter output depends on the Dart version).
+- Run shared commands through `mise exec -- just`. For focused commands, run Flutter and Dart through mise (`mise exec -- flutter ...`, `mise exec -- dart ...`) to match the SDK used by CI.
 - If coverage drops after an API addition, first add focused tests before changing implementation.
-- When a user asks whether the package is release-ready, rely on the latest `make ci` result rather than editor diagnostics alone.
+- When a user asks whether the package is release-ready, rely on the latest `mise exec -- just precommit` result rather than editor diagnostics alone.
