@@ -42,6 +42,43 @@ void main() => group('util -', () {
       expect(height, tester.getSize(text).height);
       expect(height, greaterThan(computeTextHeight(context, style, null)));
     });
+
+    testWidgets('matches text without wrapping for clip and ellipsis', (
+      tester,
+    ) async {
+      const label = 'A label longer than the available width';
+      const style = TextStyle(fontSize: 18);
+      const width = 72.0;
+      for (final overflow in [TextOverflow.clip, TextOverflow.ellipsis]) {
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: .ltr,
+            child: Center(
+              child: SizedBox(
+                width: width,
+                child: Text(
+                  label,
+                  style: style,
+                  softWrap: false,
+                  overflow: overflow,
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final text = find.text(label);
+        final height = computeTextHeight(
+          tester.element(text),
+          style,
+          label,
+          maxWidth: width,
+          softWrap: false,
+          overflow: overflow,
+        );
+        expect(height, tester.getSize(text).height);
+      }
+    });
   });
 
   group('computeMaxTextHeight -', () {
