@@ -1,6 +1,9 @@
 name: flutter_simple_country_picker
 
-description: An easy-to-use country selection widget for Flutter. Allows users to select a country from a comprehensive list. Supports Android, iOS, web, Windows and Linux platforms.
+description: >
+  An easy-to-use country selection widget for Flutter.
+  Allows users to select a country from a comprehensive list.
+  Supports Android, iOS, web, Windows and Linux platforms.
 
 version: 1.0.0
 
