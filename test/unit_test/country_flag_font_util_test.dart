@@ -37,9 +37,8 @@ void main() => group('CountryFlagFontUtil -', () {
     tester,
   ) async {
     var loads = 0;
-    final bytes = File(
-      'assets/fonts/TwemojiCountryFlags.ttf',
-    ).readAsBytesSync();
+    final bytes = File('assets/fonts/TwemojiCountryFlags.ttf')
+        .readAsBytesSync();
     binding.defaultBinaryMessenger.setMockMessageHandler('flutter/assets', (
       message,
     ) async {
@@ -89,9 +88,8 @@ void main() => group('CountryFlagFontUtil -', () {
       expect(errors.single.context.toString(), contains('while loading'));
 
       rootBundle.evict(CountryFlagFontUtil.asset);
-      final bytes = File(
-        'assets/fonts/TwemojiCountryFlags.ttf',
-      ).readAsBytesSync();
+      final bytes = File('assets/fonts/TwemojiCountryFlags.ttf')
+          .readAsBytesSync();
       var retries = 0;
       binding.defaultBinaryMessenger.setMockMessageHandler('flutter/assets', (
         _,

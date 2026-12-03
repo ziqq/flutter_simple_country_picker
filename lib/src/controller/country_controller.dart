@@ -161,21 +161,15 @@ final class CountryState$Error extends CountryState {
 final class CountryController extends ValueNotifier<CountryState> {
   /// {@macro country_controller}
   CountryController({
-    required CountryProvider provider,
+    required this._provider,
     List<Country>? countries,
-    List<String>? exclude,
-    List<String>? favorites,
-    List<String>? filter,
-    bool showPhoneCode = true,
-    bool showWorldWide = false,
+    this._exclude,
+    this._favorites,
+    this._filter,
+    this._showPhoneCode = true,
+    this._showWorldWide = false,
     bool? showGroup,
-  }) : _provider = provider,
-       _exclude = exclude,
-       _favorites = favorites,
-       _filter = filter,
-       _showPhoneCode = showPhoneCode,
-       _showWorldWide = showWorldWide,
-       search = TextEditingController(),
+  }) : search = TextEditingController(),
        super(
          CountryState.idle(
            countries: countries ?? <Country>[],

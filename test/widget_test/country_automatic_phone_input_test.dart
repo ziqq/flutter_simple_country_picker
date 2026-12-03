@@ -1113,9 +1113,8 @@ void main() {
             builder: (context) => Theme(
               data: inputTheme,
               child: MediaQuery(
-                data: MediaQuery.of(
-                  context,
-                ).copyWith(boldText: true, textScaler: textScaler),
+                data: MediaQuery.of(context)
+                    .copyWith(boldText: true, textScaler: textScaler),
                 child: Scaffold(
                   body: _capturePhoneField(
                     extended

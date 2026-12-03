@@ -27,7 +27,7 @@ An easy-to-use country selection widget for Flutter. Allows users to select a co
 
 ## Quick Start
 
-Requires Flutter 3.44.0 and Dart 3.12.0 or newer.
+Requires Flutter 3.50.1 and Dart 3.14.0 or newer.
 
 Add the package and register the localization delegate, then open the picker:
 

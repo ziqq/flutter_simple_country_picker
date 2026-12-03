@@ -89,9 +89,8 @@ class CountryPickerSurface {
 /// showCountryPicker(context: context, surfaceBuilder: glassSurface);
 /// ```
 /// {@endtemplate}
-typedef CountryPickerSurfaceBuilder =
-    Widget Function(
-      BuildContext context,
-      CountryPickerSurface surface,
-      Widget child,
-    );
+typedef CountryPickerSurfaceBuilder = Widget Function(
+  BuildContext context,
+  CountryPickerSurface surface,
+  Widget child,
+);

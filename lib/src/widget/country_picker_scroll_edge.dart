@@ -878,9 +878,8 @@ class _ScrollEdgeBackdropLayer extends BackdropFilterLayer {
           !identical(target.shaders, shaders) ||
           target.size != renderObject?.size)
         break;
-      if (target.filterConfig case _ScrollEdgeFilter(
-        component: int component,
-      ) when component == parts.length) {
+      if (target.filterConfig case _ScrollEdgeFilter(component: int component)
+          when component == parts.length) {
         parts.add(child);
       } else {
         break;
@@ -1062,14 +1061,16 @@ class _ScrollEdgeBackdropLayer extends BackdropFilterLayer {
           sdkGaussian: boundedParent,
         );
         if (configuration.component == 5) {
-          if (lastChild case _ScrollEdgeBackdropLayer(
-            renderObject: _RenderScrollEdgeBackdropFilter(
-              shaders: _ScrollEdgeShaders owner,
-              filterConfig: _ScrollEdgeFilter(component: 4),
-              attached: true,
-              enabled: true,
-            ),
-          ) when identical(owner, configuration.shaders)) {
+          if (lastChild
+              case _ScrollEdgeBackdropLayer(
+                renderObject: _RenderScrollEdgeBackdropFilter(
+                  shaders: _ScrollEdgeShaders owner,
+                  filterConfig: _ScrollEdgeFilter(component: 4),
+                  attached: true,
+                  enabled: true,
+                ),
+              )
+              when identical(owner, configuration.shaders)) {
             final originalBlend = blendMode;
             final wasRestoringBackdrop = _restoresBackdrop;
             try {
@@ -1139,9 +1140,8 @@ final class _ScrollEdgeShaderLoader {
 
   Future<bool> _load() async {
     try {
-      _program = await ui.FragmentProgram.fromAsset(
-        _asset,
-      ).timeout(const Duration(seconds: 5));
+      _program = await ui.FragmentProgram.fromAsset(_asset)
+          .timeout(const Duration(seconds: 5));
       return true;
     } on Object catch (error, stackTrace) {
       if (!kReleaseMode && error is! UnsupportedError) {

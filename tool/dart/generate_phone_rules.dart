@@ -503,9 +503,10 @@ List<_PhoneFormat> _formats(
     final display = international ?? rule.getElement('format')?.innerText;
     if (display == null)
       throw FormatException('Missing format for ${source.getAttribute('id')}');
-    final references = RegExp(
-      r'\$\d+',
-    ).allMatches(display).map((match) => match.group(0)).toList();
+    final references = RegExp(r'\$\d+')
+        .allMatches(display)
+        .map((match) => match.group(0))
+        .toList();
     final count = groups.values.first.length;
     if (references.length != count ||
         [for (var index = 1; index <= count; index++) '\$$index'].join() !=

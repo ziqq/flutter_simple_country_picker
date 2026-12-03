@@ -259,9 +259,8 @@ void main() => group('CountryPickerTheme -', () {
       createWidgetUnderTest(
         builder: (context) => Theme(
           data: Theme.of(context).copyWith(
-            textTheme: Theme.of(
-              context,
-            ).textTheme.copyWith(bodyLarge: const TextStyle(color: bodyColor)),
+            textTheme: Theme.of(context).textTheme
+                .copyWith(bodyLarge: const TextStyle(color: bodyColor)),
           ),
           child: InheritedCountryPickerTheme(
             data: CountryPickerTheme(
@@ -304,9 +303,8 @@ void main() => group('CountryPickerTheme -', () {
       createWidgetUnderTest(
         builder: (context) => Theme(
           data: Theme.of(context).copyWith(
-            textTheme: Theme.of(
-              context,
-            ).textTheme.copyWith(bodyLarge: const TextStyle(fontSize: 17)),
+            textTheme: Theme.of(context).textTheme
+                .copyWith(bodyLarge: const TextStyle(fontSize: 17)),
           ),
           child: DefaultTextStyle(
             style: const TextStyle(color: textColor),

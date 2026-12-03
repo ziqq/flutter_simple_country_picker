@@ -36,7 +36,9 @@ get: ## Get dependencies
 l10n: ## Generate localization
 				@mise exec -- dart pub global activate intl_utils
 				@mise exec -- dart pub global run intl_utils:generate
-				@mise exec -- flutter gen-l10n --arb-dir lib/src/common/localization/translations --output-dir lib/src/common/localization/generated --template-arb-file intl_ru.arb
+				# intl_utils 2.8 emits a legacy Material import for Widgets types.
+				@sed -i.bak "s|package:flutter/material.dart|package:flutter/widgets.dart|" lib/src/common/localization/generated/l10n.dart
+				@rm lib/src/common/localization/generated/l10n.dart.bak
 
 .PHONY: generate
 generate: get ## Generate the code

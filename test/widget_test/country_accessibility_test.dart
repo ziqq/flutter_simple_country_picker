@@ -133,9 +133,8 @@ void main() => group('Country accessibility -', () {
             await expectLater(
               tester,
               meetsGuideline(
-                Theme.of(
-                          tester.element(find.byType(CountryListView)),
-                        ).platform ==
+                Theme.of(tester.element(find.byType(CountryListView)))
+                            .platform ==
                         TargetPlatform.android
                     ? androidTapTargetGuideline
                     : iOSTapTargetGuideline,
@@ -385,9 +384,8 @@ void main() => group('Country accessibility -', () {
         final field = tester.getSemantics(find.byType(EditableText));
         expect(
           field.getSemanticsData().label,
-          CountryLocalizations.of(
-            tester.element(find.byType(EditableText)),
-          ).phonePlaceholder,
+          CountryLocalizations.of(tester.element(find.byType(EditableText)))
+              .phonePlaceholder,
         );
         expect(field.getSemanticsData().value, isNotEmpty);
       },

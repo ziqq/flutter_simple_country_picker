@@ -36,9 +36,8 @@ void _$controllerTest() => group('CountryController -', () {
     () async {
       final countries = [mockCountry];
 
-      when(
-        provider.getCountries(),
-      ).thenAnswer((_) async => Future.value(countries));
+      when(provider.getCountries())
+          .thenAnswer((_) async => Future.value(countries));
 
       expect(controller.state.isIdle, isTrue);
 
@@ -175,9 +174,8 @@ void _$controllerTest() => group('CountryController -', () {
     final first = Completer<List<Country>>();
     final second = Completer<List<Country>>();
     var calls = 0;
-    when(
-      provider.getCountries(),
-    ).thenAnswer((_) => (calls++ == 0 ? first : second).future);
+    when(provider.getCountries())
+        .thenAnswer((_) => (calls++ == 0 ? first : second).future);
 
     final oldLoad = controller.getCountries();
     final newLoad = controller.getCountries();
@@ -193,9 +191,8 @@ void _$controllerTest() => group('CountryController -', () {
   test('getCountries excludes countries based on the exclude list', () async {
     final countries = [mockCountry.copyWith(name: 'Canada', countryCode: 'CA')];
 
-    when(
-      provider.getCountries(),
-    ).thenAnswer((_) async => Future.value(countries));
+    when(provider.getCountries())
+        .thenAnswer((_) async => Future.value(countries));
 
     // Initialize controller with exclude list
     controller = CountryController(provider: provider, exclude: ['US']);
@@ -215,9 +212,8 @@ void _$controllerTest() => group('CountryController -', () {
       mockCountry.copyWith(name: 'Mexico', countryCode: 'MX'),
     ];
 
-    when(
-      provider.getCountries(),
-    ).thenAnswer((_) async => Future.value(countries));
+    when(provider.getCountries())
+        .thenAnswer((_) async => Future.value(countries));
 
     // Initialize controller with filter list
     controller = CountryController(
@@ -242,9 +238,8 @@ void _$controllerTest() => group('CountryController -', () {
       mockCountry.copyWith(name: 'Mexico', countryCode: 'MX'),
     ];
 
-    when(
-      provider.getCountries(),
-    ).thenAnswer((_) async => Future.value(countries));
+    when(provider.getCountries())
+        .thenAnswer((_) async => Future.value(countries));
     await controller.getCountries();
 
     controller.search?.clear();
@@ -269,9 +264,8 @@ void _$controllerTest() => group('CountryController -', () {
     final canada = Country.fromCountryCode('CA');
     final alternate = canada.copyWith(phoneCode: '1204', e164Key: '1204-CA-0');
 
-    when(
-      provider.getCountries(),
-    ).thenAnswer((_) async => [russia, canada, alternate]);
+    when(provider.getCountries())
+        .thenAnswer((_) async => [russia, canada, alternate]);
 
     controller = CountryController(
       provider: provider,
@@ -291,9 +285,8 @@ void _$controllerTest() => group('CountryController -', () {
     final russia = Country.ru();
     final unitedStates = Country.us();
     final canada = Country.fromCountryCode('CA');
-    when(
-      provider.getCountries(),
-    ).thenAnswer((_) async => [russia, unitedStates, canada]);
+    when(provider.getCountries())
+        .thenAnswer((_) async => [russia, unitedStates, canada]);
 
     controller = CountryController(
       provider: provider,
@@ -314,9 +307,8 @@ void _$controllerTest() => group('CountryController -', () {
         mockCountry.copyWith(name: 'Canada', countryCode: 'CA'),
       ];
 
-      when(
-        provider.getCountries(),
-      ).thenAnswer((_) async => Future.value(allCountries));
+      when(provider.getCountries())
+          .thenAnswer((_) async => Future.value(allCountries));
 
       // showPhoneCode: false → seenCountryCodes deduplicates
       controller = CountryController(

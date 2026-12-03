@@ -254,16 +254,13 @@ void main() => group('Country -', () {
     expect(() => Country.fromLocale(const Locale('en')), throwsArgumentError);
   });
 
-  test(
-    'fromCountryCodeOrNull should support empty, worldwide, alias and direct codes',
-    () {
-      expect(Country.fromCountryCodeOrNull('   '), isNull);
-      expect(Country.fromCountryCodeOrNull('WW'), same(Country.worldWide));
-      expect(Country.fromCountryCodeOrNull('IC')?.countryCode, 'ES');
-      expect(Country.fromCountryCodeOrNull('US')?.countryCode, 'US');
-      expect(Country.fromCountryCodeOrNull('ZZ'), isNull);
-    },
-  );
+  test('fromCountryCodeOrNull should support empty, worldwide, alias and direct codes', () {
+    expect(Country.fromCountryCodeOrNull('   '), isNull);
+    expect(Country.fromCountryCodeOrNull('WW'), same(Country.worldWide));
+    expect(Country.fromCountryCodeOrNull('IC')?.countryCode, 'ES');
+    expect(Country.fromCountryCodeOrNull('US')?.countryCode, 'US');
+    expect(Country.fromCountryCodeOrNull('ZZ'), isNull);
+  });
 
   test('fromCountryCode should support aliases and throw on invalid input', () {
     expect(Country.fromCountryCode('TA').countryCode, 'SH');

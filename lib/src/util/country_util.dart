@@ -147,9 +147,9 @@ abstract final class CountryUtil {
   /// Diacritics and case are ignored first, so `Österreich` is sorted
   /// among the `O` names; the original strings break ties.
   static int compareNames(String a, String b) {
-    final result = foldDiacritics(
-      a,
-    ).toLowerCase().compareTo(foldDiacritics(b).toLowerCase());
+    final result = foldDiacritics(a)
+        .toLowerCase()
+        .compareTo(foldDiacritics(b).toLowerCase());
     return result != 0 ? result : a.compareTo(b);
   }
 }

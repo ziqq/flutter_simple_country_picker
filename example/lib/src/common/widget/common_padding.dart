@@ -6,8 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// Horizontal insets that keep the preview form compact on wider screens.
 /// {@endtemplate}
 class CommonPadding extends EdgeInsets {
-  const CommonPadding._(final double value)
-    : super.symmetric(horizontal: value);
+  const CommonPadding._(double value) : super.symmetric(horizontal: value);
 
   /// Centers a form up to 375 logical pixels wide with at least 16 pixels
   /// of padding on either side.

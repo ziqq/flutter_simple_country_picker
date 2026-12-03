@@ -32,9 +32,8 @@ void main() {
       createWidgetUnderTest(
         builder: (context) => Theme(
           data: Theme.of(context).copyWith(
-            textTheme: Theme.of(
-              context,
-            ).textTheme.copyWith(bodyLarge: const TextStyle(color: textColor)),
+            textTheme: Theme.of(context).textTheme
+                .copyWith(bodyLarge: const TextStyle(color: textColor)),
           ),
           child: const Scaffold(
             body: Column(
@@ -68,9 +67,8 @@ void main() {
       createWidgetUnderTest(
         builder: (context) => Theme(
           data: Theme.of(context).copyWith(
-            textTheme: Theme.of(
-              context,
-            ).textTheme.copyWith(bodyLarge: textStyle),
+            textTheme: Theme.of(context).textTheme
+                .copyWith(bodyLarge: textStyle),
           ),
           child: const Scaffold(
             body: DefaultTextStyle(

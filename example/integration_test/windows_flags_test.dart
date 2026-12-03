@@ -175,9 +175,8 @@ Future<void> _checkFlag(
   try {
     final png = await image.toByteData(format: ui.ImageByteFormat.png);
     if (png == null) throw StateError('PNG encoding failed.');
-    final directory = await Directory(
-      'build/windows-flags',
-    ).create(recursive: true);
+    final directory = await Directory('build/windows-flags')
+        .create(recursive: true);
     await File('${directory.path}/$name.png').writeAsBytes(
       png.buffer.asUint8List(png.offsetInBytes, png.lengthInBytes),
     );

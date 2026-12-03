@@ -207,24 +207,21 @@ void main() {
       expect(result.selection.isDirectional, isTrue);
     });
 
-    test(
-      'paste normalization retains a middle caret instead of jumping to the end',
-      () {
-        final formatter = CountryInputFormatter.forCountry(
-          country: Country.fromCountryCode('ID'),
-        );
-        final result = formatter.formatEditUpdate(
-          TextEditingValue.empty,
-          _edit('+62 8123456789', caret: 8),
-        );
-        expect(
-          result.text
-              .substring(0, result.selection.extentOffset)
-              .replaceAll(RegExp(r'\D'), ''),
-          '8123',
-        );
-      },
-    );
+    test('paste normalization retains a middle caret instead of jumping to the end', () {
+      final formatter = CountryInputFormatter.forCountry(
+        country: Country.fromCountryCode('ID'),
+      );
+      final result = formatter.formatEditUpdate(
+        TextEditingValue.empty,
+        _edit('+62 8123456789', caret: 8),
+      );
+      expect(
+        result.text
+            .substring(0, result.selection.extentOffset)
+            .replaceAll(RegExp(r'\D'), ''),
+        '8123',
+      );
+    });
 
     test('active composing is untouched until commit', () {
       final formatter = CountryInputFormatter.forCountry(
@@ -279,21 +276,18 @@ void main() {
       },
     );
 
-    test(
-      'manual constructors, null masks and custom filters retain their contract',
-      () {
-        final manual = CountryInputFormatter(mask: '##-##');
-        expect(manual.maskText('12345'), '12345');
-        expect(CountryInputFormatter().maskText('abc 123'), 'abc 123');
-        expect(
-          CountryInputFormatter(
-            mask: 'X/X',
-            filter: {'X': RegExp('[a-z]')},
-          ).maskText('ab'),
-          'a/b',
-        );
-      },
-    );
+    test('manual constructors, null masks and custom filters retain their contract', () {
+      final manual = CountryInputFormatter(mask: '##-##');
+      expect(manual.maskText('12345'), '12345');
+      expect(CountryInputFormatter().maskText('abc 123'), 'abc 123');
+      expect(
+        CountryInputFormatter(
+          mask: 'X/X',
+          filter: {'X': RegExp('[a-z]')},
+        ).maskText('ab'),
+        'a/b',
+      );
+    });
 
     test(
       'updateMask explicitly returns an automatic formatter to manual mode',

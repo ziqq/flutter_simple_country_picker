@@ -681,9 +681,8 @@ class CountryPickerSearchDock extends StatelessWidget {
                     color: theme.searchTextStyle?.color?.withValues(alpha: .5),
                     height: 1.3,
                   ),
-                  placeholder: CountryLocalizations.of(
-                    context,
-                  ).searchPlaceholder,
+                  placeholder: CountryLocalizations.of(context)
+                      .searchPlaceholder,
                   prefixInsets: EdgeInsetsDirectional.only(
                     start: theme.padding,
                   ),

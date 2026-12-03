@@ -431,9 +431,8 @@ class _CountriesListState extends State<_CountriesList> {
       if (name.isEmpty) continue;
       // Accented letters are grouped with their base letter,
       // e.g. `Österreich` under `O`.
-      final key = CountryUtil.foldDiacritics(
-        name.characters.first,
-      ).toUpperCase();
+      final key = CountryUtil.foldDiacritics(name.characters.first)
+          .toUpperCase();
       (letters[key] ??= <Country>[]).add(country);
     }
 
