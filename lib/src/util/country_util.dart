@@ -3,6 +3,7 @@
  * Date: 24 June 2024
  */
 
+import 'package:flutter_simple_country_picker/src/constant/constants.dart';
 import 'package:meta/meta.dart';
 
 /// {@template country_util}
@@ -14,8 +15,7 @@ abstract final class CountryUtil {
   const CountryUtil._();
 
   static final _codeRegExp = RegExp(r'^[A-Za-z]{2}$');
-  static final _nonDigits = RegExp('[^0-9]');
-  static final _leadingPhonePadding = RegExp(
+  static final _leadingPhonePaddingRegExp = RegExp(
     r'^[\s\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]+',
   );
 
@@ -68,13 +68,13 @@ abstract final class CountryUtil {
   /// Skips leading whitespace, bidirectional controls, and an opening
   /// parenthesis before an explicit plus sign.
   static String trimPhoneInput(String text) {
-    final input = text.trimLeft().replaceFirst(_leadingPhonePadding, '');
+    final input = text.trimLeft().replaceFirst(_leadingPhonePaddingRegExp, '');
     if (!input.startsWith('(')) return input;
 
     final afterParenthesis = input
         .substring(1)
         .trimLeft()
-        .replaceFirst(_leadingPhonePadding, '');
+        .replaceFirst(_leadingPhonePaddingRegExp, '');
     return afterParenthesis.startsWith('+') ? afterParenthesis : input;
   }
 
@@ -83,7 +83,7 @@ abstract final class CountryUtil {
     if (callingCode.isEmpty) return false;
     final input = trimPhoneInput(text);
     if (!input.startsWith('+') && !input.startsWith('00')) return false;
-    final digits = input.replaceAll(_nonDigits, '');
+    final digits = input.replaceAll(kRegExpNonDigit, '');
     if (input.startsWith('+')) {
       return digits.isNotEmpty && !digits.startsWith(callingCode);
     }
@@ -97,7 +97,7 @@ abstract final class CountryUtil {
   static bool hasOnlyCallingCode(String text, String callingCode) {
     if (callingCode.isEmpty) return false;
     final input = trimPhoneInput(text);
-    final digits = input.replaceAll(_nonDigits, '');
+    final digits = input.replaceAll(kRegExpNonDigit, '');
     return input.startsWith('+')
         ? digits == callingCode
         : input.startsWith('00') && digits == '00$callingCode';

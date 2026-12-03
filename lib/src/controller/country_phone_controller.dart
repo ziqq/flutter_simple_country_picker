@@ -4,6 +4,7 @@
  */
 
 import 'package:flutter/foundation.dart' show ValueNotifier, listEquals;
+import 'package:flutter_simple_country_picker/src/constant/constants.dart';
 import 'package:flutter_simple_country_picker/src/constant/country_codes.dart'
     show countries;
 import 'package:meta/meta.dart';
@@ -306,9 +307,6 @@ final class CountryPhoneController
   CountryPhoneController.fromValue(CountryPhoneEditingValue value)
     : super(_normalizeValue(value));
 
-  /// Matches characters outside the ASCII digits used by the bundled data.
-  static final _nonDigitsRegExp = RegExp('[^0-9]');
-
   /// Matches a non-empty national number made entirely of zeros.
   static final _allZerosRegExp = RegExp(r'^0+$');
 
@@ -440,7 +438,7 @@ final class CountryPhoneController
         ? noSpaces.substring(1)
         : noSpaces;
 
-    return withoutPlus.replaceAll(_nonDigitsRegExp, '');
+    return withoutPlus.replaceAll(kRegExpNonDigit, '');
   }
 
   /// Resolves a phone number into exact, ambiguous, or unresolved state.
@@ -519,7 +517,7 @@ final class CountryPhoneController
       if (iso2 == null || iso2.isEmpty) continue;
 
       final example = country['example']?.toString() ?? '';
-      final exampleDigits = example.replaceAll(_nonDigitsRegExp, '');
+      final exampleDigits = example.replaceAll(kRegExpNonDigit, '');
       final prefix = exampleDigits.isEmpty
           ? 0
           : _commonPrefixLength(national, exampleDigits);

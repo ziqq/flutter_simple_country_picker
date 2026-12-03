@@ -5,8 +5,8 @@ analyzer:
     # Build
     - "build/**"
     # Tests
-    - "test/**.mocks.dart"
     - ".test_coverage.dart"
+    - "test/**.mocks.dart"
     - ".coverage/**"
     - "coverage/**"
     # Local benchmark captures and source snapshots.
@@ -14,86 +14,79 @@ analyzer:
     # Assets
     - "assets/**"
     # Generated
-    - "lib/src/constant/generated/**"
-    - "lib/src/localization/generated/**"
-    - "lib/src/localization/**/**.arb"
-    - "lib/src/model/generated/**"
-    - "**/generated/**"
-    - "**.g.dart"
-    - "**.gr.dart"
-    - "**.gql.dart"
-    - "**.freezed.dart"
     - "**.config.dart"
-    - "**.mocks.dart"
+    - "**.freezed.dart"
+    - "**.g.dart"
     - "**.gen.dart"
+    - "**.gql.dart"
+    - "**.gr.dart"
+    - "**.mocks.dart"
     - "**.pb.dart"
     - "**.pbenum.dart"
     - "**.pbjson.dart"
-    # Flutter Version Manager
+    - "**/generated/**"
+    - "lib/src/localization/generated/**"
+    - "lib/src/localization/**/**.arb"
+    - "lib/src/constant/generated/**"
+    - "lib/src/model/generated/**"
     # Tools
     - ".dart_tool/**"
     - "scripts/**"
     # Platform
-    - "ios/**"
-    - "android/**"
-    - "web/**"
-    - "macos/**"
     - "windows/**"
+    - "android/**"
     - "linux/**"
+    - "macos/**"
+    - "ios/**"
+    - "web/**"
 
   # Enable the following options to enable strong mode.
   language:
     strict-casts: true
-    strict-raw-types: true
     strict-inference: true
+    strict-raw-types: true
 
   errors:
     # Allow having TODOs in the code
     todo: ignore
 
     # Info
-    directives_ordering: info
     always_declare_return_types: info
+    directives_ordering: info
 
     # Warning
-    unsafe_html: warning
-    missing_return: warning
-    missing_required_param: warning
-    no_logic_in_create_state: warning
-    empty_catches: warning
     always_use_package_imports: warning
     avoid_relative_lib_imports: warning
+    empty_catches: warning
+    missing_required_param: warning
+    missing_return: warning
+    no_logic_in_create_state: warning
+    unsafe_html: warning
 
     # Error
+    always_require_non_null_named_parameters: error
     avoid_slow_async_io: error
     avoid_types_as_parameter_names: error
     valid_regexps: error
-    always_require_non_null_named_parameters: error
 
 linter:
   rules:
     # Public packages
-    public_member_api_docs: true
     # lines_longer_than_80_chars: true
+    public_member_api_docs: true
 
     # Enabling rules
     # always_use_package_imports: true
     # avoid_relative_lib_imports: true
 
     # Disable rules
-    sort_pub_dependencies: false
-    prefer_relative_imports: false
-    prefer_final_locals: false
     avoid_escaping_inner_quotes: false
     curly_braces_in_flow_control_structures: false
+    prefer_final_locals: false
+    prefer_relative_imports: false
+    sort_pub_dependencies: false
 
     # Enabled
-    use_named_constants: true
-    unnecessary_constructor_name: true
-    sort_constructors_first: true
-    exhaustive_cases: true
-    sort_unnamed_constructors_first: true
-    type_literal_in_constant_pattern: true
     always_put_required_named_parameters_first: true
     avoid_annotating_with_dynamic: true
     avoid_bool_literals_in_conditional_expressions: true
@@ -113,9 +106,10 @@ linter:
     cancel_subscriptions: true
     cascade_invocations: true
     close_sinks: true
+    collection_methods_unrelated_type: true
     control_flow_in_finally: true
     empty_statements: true
-    collection_methods_unrelated_type: true
+    exhaustive_cases: true
     join_return_with_assignment: true
     leading_newlines_in_multiline_strings: true
     literal_only_boolean_expressions: true
@@ -148,8 +142,12 @@ linter:
     provide_deprecation_message: true
     sized_box_for_whitespace: true
     sort_child_properties_last: true
+    sort_constructors_first: true
+    sort_unnamed_constructors_first: true
     test_types_in_equals: true
     throw_in_finally: true
+    type_literal_in_constant_pattern: true
+    unnecessary_constructor_name: true
     unnecessary_null_aware_assignments: true
     unnecessary_overrides: true
     unnecessary_parenthesis: true
@@ -159,6 +157,7 @@ linter:
     unnecessary_string_interpolations: true
     # unsafe_html: true
     use_full_hex_values_for_flutter_colors: true
+    use_named_constants: true
     use_raw_strings: true
     use_string_buffers: true
     valid_regexps: true
@@ -169,7 +168,6 @@ linter:
     annotate_overrides: true
     avoid_empty_else: true
     avoid_init_to_null: true
-    avoid_null_checks_in_equality_operators: true
     avoid_return_types_on_setters: true
     avoid_shadowing_type_parameters: true
     avoid_types_as_parameter_names: true
@@ -207,32 +205,32 @@ linter:
     use_rethrow_when_possible: true
 
     # Effective_dart 1.2.0
-    camel_case_types: true
-    file_names: true
-    non_constant_identifier_names: true
-    constant_identifier_names: true
-    directives_ordering: true
-    # package_api_docs: true
-    implementation_imports: true
-    prefer_interpolation_to_compose_strings: true
-    unnecessary_brace_in_string_interps: true
-    avoid_function_literals_in_foreach_calls: true
-    prefer_function_declarations_over_variables: true
-    unnecessary_lambdas: true
-    unnecessary_getters_setters: true
-    prefer_initializing_formals: true
     avoid_catches_without_on_clauses: true
     avoid_catching_errors: true
-    use_to_and_as_if_applicable: true
-    one_member_abstracts: true
     avoid_classes_with_only_static_members: true
-    prefer_mixin: true
-    use_setters_to_change_properties: true
-    avoid_setters_without_getters: true
-    avoid_returning_this: true
-    type_annotate_public_apis: true
-    avoid_types_on_closure_parameters: true
-    avoid_private_typedef_functions: true
-    avoid_positional_boolean_parameters: true
-    hash_and_equals: true
     avoid_equals_and_hash_code_on_mutable_classes: true
+    avoid_function_literals_in_foreach_calls: true
+    avoid_positional_boolean_parameters: true
+    avoid_private_typedef_functions: true
+    avoid_returning_this: true
+    avoid_setters_without_getters: true
+    avoid_types_on_closure_parameters: true
+    camel_case_types: true
+    constant_identifier_names: true
+    directives_ordering: true
+    file_names: true
+    hash_and_equals: true
+    implementation_imports: true
+    non_constant_identifier_names: true
+    one_member_abstracts: true
+    # package_api_docs: true
+    prefer_function_declarations_over_variables: true
+    prefer_initializing_formals: true
+    prefer_interpolation_to_compose_strings: true
+    prefer_mixin: true
+    type_annotate_public_apis: true
+    unnecessary_brace_in_string_interps: true
+    unnecessary_getters_setters: true
+    unnecessary_lambdas: true
+    use_setters_to_change_properties: true
+    use_to_and_as_if_applicable: true

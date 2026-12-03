@@ -34,11 +34,11 @@ import 'package:material_ui/material_ui.dart';
 /// Retrieve the active theme from any widget:
 ///
 /// ```dart
-/// final theme = CountryPickerTheme.of(context);
+/// final pickerTheme = CountryPickerTheme.of(context);
 /// ```
 ///
-/// All properties are optional — omitted values fall back to the ambient
-/// [Theme]'s color scheme and text styles.
+/// Picker widgets resolve omitted properties from the package palette, ambient
+/// text styles, and default dimensions.
 ///
 /// [baseCornerRadius] controls input fields; [sheetCornerRadius] controls sheets.
 /// {@endtemplate}
@@ -123,11 +123,11 @@ class CountryPickerTheme extends ThemeExtension<CountryPickerTheme>
     BuildContext context, [
     CountryPickerTheme? other,
   ]) {
-    final theme = CountryPickerTheme.maybeOf(context);
+    final pickerTheme = CountryPickerTheme.maybeOf(context);
     final defaults = CountryPickerTheme.defaults(context);
     final defaultTextStyle = defaults.textStyle ?? const TextStyle();
     var textStyle = defaultTextStyle
-        .merge(theme?.textStyle)
+        .merge(pickerTheme?.textStyle)
         .merge(other?.textStyle);
     if (textStyle.color == null && textStyle.foreground == null) {
       final fallback =
@@ -141,45 +141,53 @@ class CountryPickerTheme extends ThemeExtension<CountryPickerTheme>
     }
     return CountryPickerTheme(
       accentColor:
-          other?.accentColor ?? theme?.accentColor ?? defaults.accentColor,
+          other?.accentColor ??
+          pickerTheme?.accentColor ??
+          defaults.accentColor,
       backgroundColor:
           other?.backgroundColor ??
-          theme?.backgroundColor ??
+          pickerTheme?.backgroundColor ??
           defaults.backgroundColor,
       onBackgroundColor:
           other?.onBackgroundColor ??
-          theme?.onBackgroundColor ??
+          pickerTheme?.onBackgroundColor ??
           defaults.onBackgroundColor,
       secondaryBackgroundColor:
           other?.secondaryBackgroundColor ??
-          theme?.secondaryBackgroundColor ??
+          pickerTheme?.secondaryBackgroundColor ??
           defaults.secondaryBackgroundColor,
       onSecondaryBackgroundColor:
           other?.onSecondaryBackgroundColor ??
-          theme?.onSecondaryBackgroundColor ??
+          pickerTheme?.onSecondaryBackgroundColor ??
           defaults.onSecondaryBackgroundColor,
       barrierColor:
-          other?.barrierColor ?? theme?.barrierColor ?? defaults.barrierColor,
+          other?.barrierColor ??
+          pickerTheme?.barrierColor ??
+          defaults.barrierColor,
       dividerColor:
-          other?.dividerColor ?? theme?.dividerColor ?? defaults.dividerColor,
+          other?.dividerColor ??
+          pickerTheme?.dividerColor ??
+          defaults.dividerColor,
       inputHeight:
-          other?.inputHeight ?? theme?.inputHeight ?? defaults.inputHeight,
+          other?.inputHeight ??
+          pickerTheme?.inputHeight ??
+          defaults.inputHeight,
       secondaryTextStyle: defaults.secondaryTextStyle
-          ?.merge(theme?.secondaryTextStyle)
+          ?.merge(pickerTheme?.secondaryTextStyle)
           .merge(other?.secondaryTextStyle),
       searchTextStyle: textStyle
-          .merge(theme?.searchTextStyle)
+          .merge(pickerTheme?.searchTextStyle)
           .merge(other?.searchTextStyle),
       textStyle: textStyle,
-      flagSize: other?.flagSize ?? theme?.flagSize ?? defaults.flagSize,
-      padding: other?.padding ?? theme?.padding ?? defaults.padding,
+      flagSize: other?.flagSize ?? pickerTheme?.flagSize ?? defaults.flagSize,
+      padding: other?.padding ?? pickerTheme?.padding ?? defaults.padding,
       baseCornerRadius:
           other?.baseCornerRadius ??
-          theme?.baseCornerRadius ??
+          pickerTheme?.baseCornerRadius ??
           defaults.baseCornerRadius,
       sheetCornerRadius:
           other?.sheetCornerRadius ??
-          theme?.sheetCornerRadius ??
+          pickerTheme?.sheetCornerRadius ??
           defaults.sheetCornerRadius,
     );
   }
@@ -240,7 +248,7 @@ class CountryPickerTheme extends ThemeExtension<CountryPickerTheme>
   static CountryPickerTheme? maybeOf(BuildContext context) =>
       InheritedCountryPickerTheme.maybeOf(context) ??
       switch (Theme.of(context).extensions[CountryPickerTheme]) {
-        CountryPickerTheme theme => theme,
+        CountryPickerTheme pickerTheme => pickerTheme,
         _ => null,
       };
 

@@ -6,6 +6,7 @@
 import 'dart:math';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_simple_country_picker/src/constant/constants.dart';
 import 'package:flutter_simple_country_picker/src/controller/country_phone_controller.dart'
     show CountryPhoneValueStatus;
 import 'package:flutter_simple_country_picker/src/model/country.dart';
@@ -15,11 +16,14 @@ import 'package:meta/meta.dart';
 
 /// Default filter for country input formatter.
 final _kDefaultFilter = <String, RegExp>{
-  '#': RegExp('[0-9]'),
-  '0': RegExp('[0-9]'),
-  'A': RegExp('[0-9]'),
+  '#': kRegExpDigit,
+  '0': kRegExpDigit,
+  'A': kRegExpDigit,
 };
 
+/// Default leading phone prefixes used for input formatting.
+/// These prefixes are considered when attempting
+/// to strip leading characters from the input.
 const _kDefaultLeadingPhonePrefixes = <String>{'0', '8'};
 
 /// Country input completion type.
@@ -38,7 +42,7 @@ enum CountryInputCompletionType {
 /// Formats text input according to a specified mask.
 /// The [mask] defines the format,
 /// and [filter] specifies allowed characters for each mask symbol.
-/// By default, `#` matches a digit and `A` matches a non-digit.
+/// By default, `#`, `0`, and `A` match ASCII digits.
 ///
 /// Use [type] to set completion behavior:
 ///
@@ -54,20 +58,20 @@ class CountryInputFormatter implements TextInputFormatter {
   /// Constructor to initialize the formatter with [mask], [filter],
   /// and optional [initialText].
   ///
-  /// You can choose [type] between [CountryInputCompletionType.lazy] or
+  /// You can choose [_type] between [CountryInputCompletionType.lazy] or
   /// [CountryInputCompletionType.eager] to control the behavior of
   /// character completion.
   CountryInputFormatter({
     String? mask,
-    String? initialText,
     Map<String, RegExp>? filter,
-    CountryInputCompletionType type = CountryInputCompletionType.lazy,
+    this._type = CountryInputCompletionType.lazy,
+    String? initialText,
     String? phoneCode,
     String? example,
     bool shouldTryStripPhoneCode = false,
     bool shouldTryStripLeadingPrefix = false,
     Set<String> leadingPrefixes = _kDefaultLeadingPhonePrefixes,
-  }) : _type = type {
+  }) {
     updateMask(
       mask: mask,
       filter: filter ?? _kDefaultFilter,
@@ -84,6 +88,28 @@ class CountryInputFormatter implements TextInputFormatter {
             ),
     );
   }
+
+  /// Constructor for eager [mask] formatter.
+  CountryInputFormatter.eager({
+    String? mask,
+    Map<String, RegExp>? filter,
+    String? initialText,
+    String? phoneCode,
+    String? example,
+    bool shouldTryStripPhoneCode = false,
+    bool shouldTryStripLeadingPrefix = false,
+    Set<String> leadingPrefixes = _kDefaultLeadingPhonePrefixes,
+  }) : this(
+         mask: mask,
+         filter: filter,
+         initialText: initialText,
+         phoneCode: phoneCode,
+         example: example,
+         shouldTryStripPhoneCode: shouldTryStripPhoneCode,
+         shouldTryStripLeadingPrefix: shouldTryStripLeadingPrefix,
+         leadingPrefixes: leadingPrefixes,
+         type: CountryInputCompletionType.eager,
+       );
 
   /// Creates a country-aware formatter with a non-truncating tail.
   ///
@@ -109,94 +135,12 @@ class CountryInputFormatter implements TextInputFormatter {
     return formatter;
   }
 
-  /// Constructor for eager [mask] formatter.
-  CountryInputFormatter.eager({
-    String? mask,
-    Map<String, RegExp>? filter,
-    String? initialText,
-    String? phoneCode,
-    String? example,
-    bool shouldTryStripPhoneCode = false,
-    bool shouldTryStripLeadingPrefix = false,
-    Set<String> leadingPrefixes = _kDefaultLeadingPhonePrefixes,
-  }) : this(
-         mask: mask,
-         filter: filter,
-         initialText: initialText,
-         phoneCode: phoneCode,
-         example: example,
-         shouldTryStripPhoneCode: shouldTryStripPhoneCode,
-         shouldTryStripLeadingPrefix: shouldTryStripLeadingPrefix,
-         leadingPrefixes: leadingPrefixes,
-         type: CountryInputCompletionType.eager,
-       );
-
-  /// The format resolver for the selected country, or null in manual mode.
-  CountryPhoneFormatResolver? _formatResolver;
-
-  /// Stores the text editing value before the current composition.
-  TextEditingValue? _beforeComposition;
-
-  /// The remaining display template for the automatic input.
-  @internal
-  String? get maskHint => _maskHint;
-  String? _maskHint;
-
-  /// Changes the selected country while preserving explicit manual constructors.
-  TextEditingValue updateCountry(
-    Country country, {
-    TextEditingValue? newValue,
-    bool shouldTryStripPhoneCode = true,
-    bool shouldTryStripLeadingPrefix = false,
-  }) {
-    final value =
-        newValue ??
-        TextEditingValue(
-          text: getUnmaskedText(),
-          selection: TextSelection.collapsed(offset: getUnmaskedText().length),
-        );
-    updateMask(
-      mask: country.mask,
-      phoneCode: country.phoneCode,
-      example: country.example,
-      newValue: TextEditingValue.empty,
-      shouldTryStripPhoneCode: shouldTryStripPhoneCode,
-      shouldTryStripLeadingPrefix: shouldTryStripLeadingPrefix,
-    );
-    final resolver = CountryPhoneFormatResolver(country);
-    _formatResolver = resolver;
-    _maskHint = resolver.formatWithHint('').hint;
-    return formatEditUpdate(TextEditingValue.empty, value);
-  }
-
-  /// Regexp to match non-digit characters for phone normalization.
-  static final RegExp _kNonDigits = RegExp(r'\D');
-
-  /// Regexp to filter input characters for each mask symbol.
-  static final RegExp _kDigit = RegExp(r'\d');
-
-  /// Indicates whether the formatter is in flat mode (mask overflow).
-  ///
-  /// Flat mode is enabled when input exceeds mask capacity.
-  /// While in flat mode, formatter outputs digits-only text (no mask characters).
-  bool _isFlatMode = false;
-
-  /// Indicates whether the phone input is shorter than the expected length.
-  bool _isIncomplete = false;
-
-  /// Original mask that we can restore after user deletes characters back
-  /// to mask capacity.
-  ///
-  /// Note: when mask overflow happens we set `_mask = null` to indicate that
-  /// currently mask is not applied, but we keep the original here.
-  String? _savedMask;
-
   /// Removes all non-digit characters from the input string.
   static String _digitsOnly(String s) {
     final b = StringBuffer();
     for (var i = 0; i < s.length; i++) {
       final ch = s[i];
-      if (_kDigit.hasMatch(ch)) b.write(ch);
+      if (kRegExpDigit.hasMatch(ch)) b.write(ch);
     }
     return b.toString();
   }
@@ -207,7 +151,7 @@ class CountryInputFormatter implements TextInputFormatter {
     final end = offset.clamp(0, s.length);
     var c = 0;
     for (var i = 0; i < end; i++) {
-      if (_kDigit.hasMatch(s[i])) c++;
+      if (kRegExpDigit.hasMatch(s[i])) c++;
     }
     return c;
   }
@@ -222,7 +166,7 @@ class CountryInputFormatter implements TextInputFormatter {
 
     var seen = 0;
     for (var i = 0; i < masked.length; i++) {
-      if (_kDigit.hasMatch(masked[i])) {
+      if (kRegExpDigit.hasMatch(masked[i])) {
         seen++;
         if (seen == digitIndex) {
           // caret goes after this digit
@@ -233,43 +177,79 @@ class CountryInputFormatter implements TextInputFormatter {
     return masked.length;
   }
 
-  /// Reformat from scratch in masked mode and then correct cursor position
-  /// based on "digits before caret" in flat input.
+  /// The format resolver for the selected country, or null in manual mode.
+  CountryPhoneFormatResolver? _formatResolver;
+
+  /// Stores the text editing value before the current composition.
+  TextEditingValue? _beforeComposition;
+
+  /// The remaining display template for the automatic input.
+  @internal
+  String? get maskHint => _maskHint;
+  String? _maskHint;
+
+  /// Get the current mask.
+  String? getMask() => _mask;
+  String? _mask;
+
+  int _maskLength = 0;
+  Map<String, RegExp>? _maskFilter;
+
+  /// Mask symbols, e.g. `['#','0','A']` (kept for compatibility / debug)
+  List<String> _maskChars = <String>[];
+
+  /// O(1) membership checks for mask symbols.
+  Set<String> _maskCharSet = const <String>{};
+
+  /// Indicates whether the phone input is shorter than the expected length.
+  bool get isIncomplete => _isIncomplete;
+  bool _isIncomplete = false;
+
+  /// Indicates whether the formatter is in flat mode (mask overflow).
   ///
-  /// This is used when we restore mask after overflow. Without this step
-  /// cursor may "jump" due to mask literals (spaces, brackets, dashes, etc.).
-  TextEditingValue _reformatFromScratchWithCaret({
-    required String flatDigits,
-    required int flatCaretDigits,
-    required TextEditingValue selectionMeta,
-  }) {
-    // Reset internal buffers to avoid mixing states
-    clear();
+  /// Flat mode is enabled when input exceeds mask capacity.
+  /// While in flat mode, formatter outputs digits-only text (no mask characters).
+  bool _isFlatMode = false;
 
-    // Run formatter as if user typed from empty (stable for restore).
-    final base = formatEditUpdate(
-      TextEditingValue.empty,
-      TextEditingValue(
-        text: flatDigits,
-        selection: TextSelection.collapsed(
-          offset: flatCaretDigits.clamp(0, flatDigits.length),
-        ),
-      ),
-    );
+  /// Original mask that we can restore after user deletes characters back
+  /// to mask capacity.
+  ///
+  /// Note: when mask overflow happens we set `_mask = null` to indicate that
+  /// currently mask is not applied, but we keep the original here.
+  String? _savedMask;
 
-    final correctedOffset = _offsetInMaskedForDigitIndex(
-      base.text,
-      flatCaretDigits,
-    ).clamp(0, base.text.length);
+  /// Get the current completion type.
+  CountryInputCompletionType get type => _type;
+  CountryInputCompletionType _type;
 
-    return base.copyWith(
-      selection: TextSelection.collapsed(
-        offset: correctedOffset,
-        affinity: selectionMeta.selection.affinity,
-      ),
-      composing: TextRange.empty,
-    );
-  }
+  String _example = '';
+  String _phoneCode = '';
+  bool _shouldTryStripPhoneCode = false;
+  bool _shouldTryStripLeadingPrefix = false;
+  Set<String> _leadingPrefixes = _kDefaultLeadingPhonePrefixes;
+
+  /// Get the current masked text.
+  String getMaskedText() => _resultTextMasked;
+  String _resultTextMasked = '';
+
+  /// Get the current unmasked text.
+  String getUnmaskedText() => _resultTextArray.toString();
+  final _TextMatcher _resultTextArray = _TextMatcher();
+
+  /// Check if the mask is fully filled.
+  bool get isFill => _formatResolver == null
+      ? _resultTextArray.length == _maskLength
+      : valueStatus.isComplete;
+
+  /// Current value status for the formatted phone input.
+  CountryPhoneValueStatus get valueStatus => CountryPhoneValueStatus(
+    currentLength: _resultTextArray.length,
+    expectedLength: _expectedPhoneLength(),
+    isOverflow: _isOverflow(_resultTextArray.length),
+    isAllZeros:
+        _resultTextArray.length > 0 &&
+        _resultTextArray.symbols.every((digit) => digit == '0'),
+  );
 
   /// Update the mask and optionally update the [filter] and [type].
   /// Pass a [newValue] to reformat an existing text value.
@@ -277,12 +257,12 @@ class CountryInputFormatter implements TextInputFormatter {
     String? mask,
     Map<String, RegExp>? filter,
     CountryInputCompletionType? type,
+    TextEditingValue? newValue,
     String? phoneCode,
     String? example,
     bool? shouldTryStripPhoneCode,
     bool? shouldTryStripLeadingPrefix,
     Set<String>? leadingPrefixes,
-    TextEditingValue? newValue,
   }) {
     _formatResolver = null;
     // Reset flat mode when mask updates.
@@ -322,56 +302,32 @@ class CountryInputFormatter implements TextInputFormatter {
     return formatEditUpdate(TextEditingValue.empty, targetValue);
   }
 
-  /// Get the current completion type.
-  CountryInputCompletionType get type => _type;
-  CountryInputCompletionType _type;
-
-  String _example = '';
-  String _phoneCode = '';
-  bool _shouldTryStripPhoneCode = false;
-  bool _shouldTryStripLeadingPrefix = false;
-  Set<String> _leadingPrefixes = _kDefaultLeadingPhonePrefixes;
-
-  String? _mask;
-  int _maskLength = 0;
-
-  /// Mask symbols, e.g. `['#','0','A']` (kept for compatibility / debug)
-  List<String> _maskChars = <String>[];
-
-  /// O(1) membership checks for mask symbols.
-  Set<String> _maskCharSet = const {};
-
-  Map<String, RegExp>? _maskFilter;
-
-  final _TextMatcher _resultTextArray = _TextMatcher();
-  String _resultTextMasked = '';
-
-  /// Get the current mask.
-  String? getMask() => _mask;
-
-  /// Get the current masked text.
-  String getMaskedText() => _resultTextMasked;
-
-  /// Get the current unmasked text.
-  String getUnmaskedText() => _resultTextArray.toString();
-
-  /// Check if the mask is fully filled.
-  bool get isFill => _formatResolver == null
-      ? _resultTextArray.length == _maskLength
-      : valueStatus.isComplete;
-
-  /// Check if the phone input is shorter than the expected length.
-  bool get isIncomplete => _isIncomplete;
-
-  /// Current value status for the formatted phone input.
-  CountryPhoneValueStatus get valueStatus => CountryPhoneValueStatus(
-    currentLength: _resultTextArray.length,
-    expectedLength: _expectedPhoneLength(),
-    isOverflow: _isOverflow(_resultTextArray.length),
-    isAllZeros:
-        _resultTextArray.length > 0 &&
-        _resultTextArray.symbols.every((digit) => digit == '0'),
-  );
+  /// Changes the selected country while preserving explicit manual constructors.
+  TextEditingValue updateCountry(
+    Country country, {
+    TextEditingValue? newValue,
+    bool shouldTryStripPhoneCode = true,
+    bool shouldTryStripLeadingPrefix = false,
+  }) {
+    final value =
+        newValue ??
+        TextEditingValue(
+          text: getUnmaskedText(),
+          selection: TextSelection.collapsed(offset: getUnmaskedText().length),
+        );
+    updateMask(
+      mask: country.mask,
+      phoneCode: country.phoneCode,
+      example: country.example,
+      newValue: TextEditingValue.empty,
+      shouldTryStripPhoneCode: shouldTryStripPhoneCode,
+      shouldTryStripLeadingPrefix: shouldTryStripLeadingPrefix,
+    );
+    final resolver = CountryPhoneFormatResolver(country);
+    _formatResolver = resolver;
+    _maskHint = resolver.formatWithHint('').hint;
+    return formatEditUpdate(TextEditingValue.empty, value);
+  }
 
   /// Clear the masked text.
   /// Note: Manually call this if you clear the TextField text, as it won't
@@ -403,7 +359,7 @@ class CountryInputFormatter implements TextInputFormatter {
         allowImplicitCode: allowImplicitPhoneCodeStrip,
       );
     }
-    var digits = text.replaceAll(_kNonDigits, '');
+    var digits = text.replaceAll(kRegExpNonDigit, '');
     if (digits.isEmpty) return '';
 
     final trimmed = CountryUtil.trimPhoneInput(text);
@@ -486,133 +442,6 @@ class CountryInputFormatter implements TextInputFormatter {
 
   /// Unmask the provided [text].
   String unmaskText(String text) => _copy(initialText: text).getUnmaskedText();
-
-  CountryInputFormatter _copy({String? initialText}) {
-    if (_formatResolver case CountryPhoneFormatResolver resolver) {
-      return CountryInputFormatter.forCountry(
-        country: resolver.country,
-        initialText: initialText,
-        shouldTryStripPhoneCode: _shouldTryStripPhoneCode,
-        shouldTryStripLeadingPrefix: _shouldTryStripLeadingPrefix,
-      );
-    }
-    return CountryInputFormatter(
-      mask: _savedMask ?? _mask,
-      initialText: initialText,
-      filter: _maskFilter,
-      type: _type,
-      phoneCode: _phoneCode,
-      example: _example,
-      shouldTryStripPhoneCode: _shouldTryStripPhoneCode,
-      shouldTryStripLeadingPrefix: _shouldTryStripLeadingPrefix,
-      leadingPrefixes: _leadingPrefixes,
-    );
-  }
-
-  /// Chooses the next supported length, so every supported length is complete.
-  int _expectedPhoneLength() {
-    final lengths =
-        _formatResolver?.supportedLengths(getUnmaskedText()) ?? const <int>[];
-    if (lengths.isNotEmpty) {
-      return lengths.firstWhere(
-        (n) => n >= _resultTextArray.length,
-        orElse: () => lengths.last,
-      );
-    }
-    final exampleLength = _example.replaceAll(_kNonDigits, '').length;
-    if (exampleLength == 0) return _maskLength;
-    if (_maskLength == 0) return exampleLength;
-    return exampleLength > _maskLength ? exampleLength : _maskLength;
-  }
-
-  /// Checks the supported lengths or the manual mask capacity.
-  bool _isOverflow(int length) {
-    final lengths =
-        _formatResolver?.supportedLengths(getUnmaskedText()) ?? const <int>[];
-    if (lengths.isNotEmpty) return length > lengths.last;
-    if (_formatResolver == null) return _isFlatMode;
-    final expected = _expectedPhoneLength();
-    return expected > 0 && length > expected;
-  }
-
-  bool _computeIncompleteValue(int inputLength) => CountryPhoneValueStatus(
-    currentLength: inputLength,
-    expectedLength: _expectedPhoneLength(),
-    isOverflow: _isOverflow(inputLength),
-  ).isIncomplete;
-
-  void _syncIncompleteState(int inputLength) {
-    _setIncomplete(_computeIncompleteValue(inputLength));
-  }
-
-  bool _looksLikePaste(TextEditingValue oldValue, TextEditingValue newValue) {
-    final trimmed = CountryUtil.trimPhoneInput(newValue.text);
-    if (trimmed.startsWith('+') || trimmed.startsWith('00')) return true;
-
-    final replacedLength = oldValue.selection.isValid
-        ? oldValue.selection.end - oldValue.selection.start
-        : 0;
-    final insertedLength =
-        newValue.text.length - oldValue.text.length + replacedLength;
-
-    return insertedLength > 1;
-  }
-
-  TextEditingValue _normalizePhoneEdit(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    final shouldNormalize =
-        (_shouldTryStripPhoneCode || _shouldTryStripLeadingPrefix) &&
-        _looksLikePaste(oldValue, newValue);
-    if (!shouldNormalize || newValue.text.isEmpty) return newValue;
-
-    final normalized = normalizePhoneText(
-      newValue.text,
-      allowImplicitPhoneCodeStrip: true,
-      allowLeadingPrefixStrip: true,
-    );
-    if (normalized == newValue.text) return newValue;
-
-    return TextEditingValue(
-      text: normalized,
-      selection: TextSelection.collapsed(
-        offset: normalized.length,
-        affinity: newValue.selection.affinity,
-      ),
-      composing: TextRange.empty,
-    );
-  }
-
-  /// Restore mask if we are in flat mode and user has deleted enough digits
-  /// to fit into the mask again.
-  ///
-  /// This keeps the UX intuitive:
-  /// - overflow -> flat digits-only
-  /// - delete back to <= mask length -> mask is applied again
-  ///
-  /// NOTE:
-  /// Cursor is fixed separately by remapping it using "digit index" when mask
-  /// is restored (see [_reformatFromScratchWithCaret]).
-  void _tryRestoreMaskIfPossible({
-    required TextEditingValue oldValue,
-    required TextEditingValue newValue,
-    required String flatDigits,
-  }) {
-    if (!_isFlatMode) return;
-
-    final savedMask = _savedMask;
-    if (savedMask == null || savedMask.isEmpty) return;
-
-    if (flatDigits.length > _maskLength) return;
-
-    // Restore only when deleting (prevents surprising jumps on paste).
-    final isDeleting = newValue.text.length < oldValue.text.length;
-    if (!isDeleting) return;
-
-    _setFlatMode(false);
-    _mask = savedMask;
-  }
 
   /// Format the text input according to the mask and filter.
   @override
@@ -905,7 +734,9 @@ class CountryInputFormatter implements TextInputFormatter {
     }
 
     if (_resultTextArray.length > _maskLength) {
-      if (_resultTextArray.symbols.skip(_maskLength).any(_kDigit.hasMatch)) {
+      if (_resultTextArray.symbols
+          .skip(_maskLength)
+          .any(kRegExpDigit.hasMatch)) {
         final flat = _digitsOnly(normalizedValue.text);
         // Keep the mask capacity so deleting extra digits can restore it.
         _setFlatMode(true);
@@ -949,6 +780,67 @@ class CountryInputFormatter implements TextInputFormatter {
         affinity: normalizedValue.selection.affinity,
         isDirectional: normalizedValue.selection.isDirectional,
       ),
+    );
+  }
+
+  CountryInputFormatter _copy({String? initialText}) {
+    if (_formatResolver case CountryPhoneFormatResolver resolver) {
+      return CountryInputFormatter.forCountry(
+        country: resolver.country,
+        initialText: initialText,
+        shouldTryStripPhoneCode: _shouldTryStripPhoneCode,
+        shouldTryStripLeadingPrefix: _shouldTryStripLeadingPrefix,
+      );
+    }
+    return CountryInputFormatter(
+      mask: _savedMask ?? _mask,
+      initialText: initialText,
+      filter: _maskFilter,
+      type: _type,
+      phoneCode: _phoneCode,
+      example: _example,
+      shouldTryStripPhoneCode: _shouldTryStripPhoneCode,
+      shouldTryStripLeadingPrefix: _shouldTryStripLeadingPrefix,
+      leadingPrefixes: _leadingPrefixes,
+    );
+  }
+
+  bool _looksLikePaste(TextEditingValue oldValue, TextEditingValue newValue) {
+    final trimmed = CountryUtil.trimPhoneInput(newValue.text);
+    if (trimmed.startsWith('+') || trimmed.startsWith('00')) return true;
+
+    final replacedLength = oldValue.selection.isValid
+        ? oldValue.selection.end - oldValue.selection.start
+        : 0;
+    final insertedLength =
+        newValue.text.length - oldValue.text.length + replacedLength;
+
+    return insertedLength > 1;
+  }
+
+  TextEditingValue _normalizePhoneEdit(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final shouldNormalize =
+        (_shouldTryStripPhoneCode || _shouldTryStripLeadingPrefix) &&
+        _looksLikePaste(oldValue, newValue);
+    if (!shouldNormalize || newValue.text.isEmpty) return newValue;
+
+    final normalized = normalizePhoneText(
+      newValue.text,
+      allowImplicitPhoneCodeStrip: true,
+      allowLeadingPrefixStrip: true,
+    );
+    if (normalized == newValue.text) return newValue;
+
+    return TextEditingValue(
+      text: normalized,
+      selection: TextSelection.collapsed(
+        offset: normalized.length,
+        affinity: newValue.selection.affinity,
+      ),
+      composing: TextRange.empty,
     );
   }
 
@@ -1011,6 +903,110 @@ class CountryInputFormatter implements TextInputFormatter {
     );
   }
 
+  /// Restore mask if we are in flat mode and user has deleted enough digits
+  /// to fit into the mask again.
+  ///
+  /// This keeps the UX intuitive:
+  /// - overflow -> flat digits-only
+  /// - delete back to <= mask length -> mask is applied again
+  ///
+  /// NOTE:
+  /// Cursor is fixed separately by remapping it using "digit index" when mask
+  /// is restored (see [_reformatFromScratchWithCaret]).
+  void _tryRestoreMaskIfPossible({
+    required TextEditingValue oldValue,
+    required TextEditingValue newValue,
+    required String flatDigits,
+  }) {
+    if (!_isFlatMode) return;
+
+    final savedMask = _savedMask;
+    if (savedMask == null || savedMask.isEmpty) return;
+
+    if (flatDigits.length > _maskLength) return;
+
+    // Restore only when deleting (prevents surprising jumps on paste).
+    final isDeleting = newValue.text.length < oldValue.text.length;
+    if (!isDeleting) return;
+
+    _setFlatMode(false);
+    _mask = savedMask;
+  }
+
+  /// Reformat from scratch in masked mode and then correct cursor position
+  /// based on "digits before caret" in flat input.
+  ///
+  /// This is used when we restore mask after overflow. Without this step
+  /// cursor may "jump" due to mask literals (spaces, brackets, dashes, etc.).
+  TextEditingValue _reformatFromScratchWithCaret({
+    required String flatDigits,
+    required int flatCaretDigits,
+    required TextEditingValue selectionMeta,
+  }) {
+    // Reset internal buffers to avoid mixing states
+    clear();
+
+    // Run formatter as if user typed from empty (stable for restore).
+    final base = formatEditUpdate(
+      TextEditingValue.empty,
+      TextEditingValue(
+        text: flatDigits,
+        selection: TextSelection.collapsed(
+          offset: flatCaretDigits.clamp(0, flatDigits.length),
+        ),
+      ),
+    );
+
+    final correctedOffset = _offsetInMaskedForDigitIndex(
+      base.text,
+      flatCaretDigits,
+    ).clamp(0, base.text.length);
+
+    return base.copyWith(
+      selection: TextSelection.collapsed(
+        offset: correctedOffset,
+        affinity: selectionMeta.selection.affinity,
+      ),
+      composing: TextRange.empty,
+    );
+  }
+
+  /// Chooses the next supported length, so every supported length is complete.
+  int _expectedPhoneLength() {
+    final lengths =
+        _formatResolver?.supportedLengths(getUnmaskedText()) ?? const <int>[];
+    if (lengths.isNotEmpty) {
+      return lengths.firstWhere(
+        (n) => n >= _resultTextArray.length,
+        orElse: () => lengths.last,
+      );
+    }
+    final exampleLength = _example.replaceAll(kRegExpNonDigit, '').length;
+    if (exampleLength == 0) return _maskLength;
+    if (_maskLength == 0) return exampleLength;
+    return exampleLength > _maskLength ? exampleLength : _maskLength;
+  }
+
+  /// Checks the supported lengths or the manual mask capacity.
+  bool _isOverflow(int length) {
+    final lengths =
+        _formatResolver?.supportedLengths(getUnmaskedText()) ?? const <int>[];
+    if (lengths.isNotEmpty) return length > lengths.last;
+    if (_formatResolver == null) return _isFlatMode;
+    final expected = _expectedPhoneLength();
+    return expected > 0 && length > expected;
+  }
+
+  bool _computeIncompleteValue(int inputLength) => CountryPhoneValueStatus(
+    currentLength: inputLength,
+    expectedLength: _expectedPhoneLength(),
+    isOverflow: _isOverflow(inputLength),
+  ).isIncomplete;
+
+  void _syncIncompleteState(int inputLength) {
+    _setIncomplete(_computeIncompleteValue(inputLength));
+  }
+
   /// Calculate the length of the mask (number of mask characters).
   void _calcMaskLength() {
     _maskLength = 0;
@@ -1057,18 +1053,11 @@ class _TextMatcher {
   List<String> get symbols => _symbols;
   final List<String> _symbols;
 
-  int _length = 0;
-
   /// Total character length (O(1)).
   int get length => _length;
+  int _length = 0;
 
-  void removeRange(int start, int end) {
-    // Bounds safety is responsibility of caller (same as original).
-    for (var i = start; i < end; i++) {
-      _length -= _symbols[i].length; // usually 1
-    }
-    _symbols.removeRange(start, end);
-  }
+  String operator [](int index) => _symbols[index];
 
   void insert(int start, String substring) {
     for (var i = 0; i < substring.length; i++) {
@@ -1080,6 +1069,14 @@ class _TextMatcher {
   void removeAt(int index) {
     _length -= _symbols[index].length; // usually 1
     _symbols.removeAt(index);
+  }
+
+  void removeRange(int start, int end) {
+    // Bounds safety is responsibility of caller (same as original).
+    for (var i = start; i < end; i++) {
+      _length -= _symbols[i].length; // usually 1
+    }
+    _symbols.removeRange(start, end);
   }
 
   void set(String text) {
@@ -1098,6 +1095,4 @@ class _TextMatcher {
 
   @override
   String toString() => _symbols.join();
-
-  String operator [](int index) => _symbols[index];
 }

@@ -81,7 +81,7 @@ void main() {
     // ── supportedLocales ────────────────────────────────────────────────────
     group('supportedLocales -', () {
       test('contains 75 distinct locale tags', () {
-        final locales = CountryLocalizations.supportedLocales;
+        const locales = CountryLocalizations.supportedLocales;
         expect(locales, hasLength(75));
         expect(
           locales.map((locale) => locale.toLanguageTag()).toSet(),

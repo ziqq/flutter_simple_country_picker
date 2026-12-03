@@ -12,9 +12,11 @@ import 'package:flutter/rendering.dart'
 import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:flutter/services.dart' show TextInputFormatter;
 import 'package:flutter_simple_country_picker/flutter_simple_country_picker.dart';
+import 'package:flutter_simple_country_picker/src/constant/constants.dart';
 import 'package:flutter_simple_country_picker/src/constant/country_phone_rules.g.dart';
 import 'package:flutter_simple_country_picker/src/util/country_flag_font_util.dart';
 import 'package:flutter_simple_country_picker/src/util/country_util.dart';
+import 'package:flutter_simple_country_picker/src/util/util.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart';
 
@@ -250,7 +252,7 @@ mixin _CountryPhoneInputStateMixin<T extends CountryPhoneInput> on State<T> {
             shouldTryStripLeadingPrefix: widget.shouldReplace8,
           )
         : CountryInputFormatter(
-            filter: {'0': RegExp('[0-9]')},
+            filter: {'0': kRegExpDigit},
             mask: _countryController.value.mask,
             example: _countryController.value.example,
             phoneCode: _countryController.value.phoneCode,
@@ -581,9 +583,8 @@ mixin _CountryPhoneInputStateMixin<T extends CountryPhoneInput> on State<T> {
       return TextSelection.collapsed(offset: formattedText.length);
     }
 
-    final digit = RegExp(r'\d');
-    final originalDigits = digit.allMatches(rawText).toList();
-    final formattedDigits = digit.allMatches(formattedText).toList();
+    final originalDigits = kRegExpDigit.allMatches(rawText).toList();
+    final formattedDigits = kRegExpDigit.allMatches(formattedText).toList();
     final strippedDigits = originalDigits.length - formattedDigits.length;
 
     int offsetFor(int offset) {
@@ -953,13 +954,9 @@ class _CountryPhoneInputState extends State<CountryPhoneInput>
     final measuredStyle = MediaQuery.boldTextOf(context)
         ? textStyle?.merge(const TextStyle(fontWeight: FontWeight.bold))
         : textStyle;
-    final painter = TextPainter(
-      text: TextSpan(text: 'Mg', style: measuredStyle),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    )..layout();
-    final height = painter.height + pickerTheme.padding;
-    painter.dispose();
+    final height =
+        computeTextHeight(context, textStyle ?? const TextStyle(), null) +
+        pickerTheme.padding;
     final constraints = BoxConstraints.tightFor(
       height: height > pickerTheme.inputHeight
           ? height
@@ -1342,14 +1339,11 @@ class _PhoneMask extends SingleChildRenderObjectWidget {
 /// Positions the remaining mask using the descendant [RenderEditable].
 class _RenderPhoneMask extends RenderProxyBox {
   _RenderPhoneMask({
-    required ScrollController scrollController,
-    required TextEditingController controller,
-    required CountryInputFormatter formatter,
-    required Color? color,
-  }) : _scrollController = scrollController,
-       _controller = controller,
-       _formatter = formatter,
-       _color = color;
+    required this._scrollController,
+    required this._controller,
+    required this._formatter,
+    required this._color,
+  });
 
   /// The editor's horizontal scroll notifications.
   ScrollController _scrollController;
@@ -1494,11 +1488,11 @@ class _DividerPainter extends CustomPainter {
   /// Notifier for country picker theme.
   final ValueNotifier<CountryPickerTheme?> pickerTheme;
 
-  /// The color to fill in the background of the rounded rectangle.
-  Color? get dividerColor => pickerTheme.value?.dividerColor;
-
   @override
   void paint(Canvas canvas, Size size) {
+    final color = pickerTheme.value?.dividerColor;
+    if (color == null) return;
+
     final points = <Offset>[
       Offset.zero,
       const Offset(22, 0),
@@ -1507,7 +1501,7 @@ class _DividerPainter extends CustomPainter {
       Offset(size.width, 0),
     ];
     final paint = Paint()
-      ..color = dividerColor ?? Colors.black
+      ..color = color
       ..strokeCap = .round
       ..strokeWidth = 1;
     canvas.drawPoints(ui.PointMode.polygon, points, paint);
@@ -1527,24 +1521,20 @@ class _BackgroundPainter extends CustomPainter {
   /// Notifier for country picker theme.
   final ValueNotifier<CountryPickerTheme?> pickerTheme;
 
-  /// The color to fill in the background of the rounded rectangle.
-  Color? get color => pickerTheme.value?.onBackgroundColor;
-
-  /// The radius of the rounded corners of the rectangle.
-  double? get radius => pickerTheme.value?.baseCornerRadius;
-
   @override
   void paint(Canvas canvas, Size size) {
-    final effectiveRadius = Radius.circular(radius ?? 10);
-    final paint = Paint()..color = color ?? Colors.grey;
+    final data = pickerTheme.value;
+    final color = data?.onBackgroundColor;
+    if (data == null || color == null) return;
+
     final rrect = RRect.fromLTRBR(
       0,
       0,
       size.width,
       size.height,
-      effectiveRadius,
+      Radius.circular(data.baseCornerRadius),
     );
-    canvas.drawRRect(rrect, paint);
+    canvas.drawRRect(rrect, Paint()..color = color);
   }
 
   @override

@@ -11,7 +11,7 @@ import 'package:flutter/gestures.dart' show kPressTimeout;
 import 'package:flutter/services.dart';
 import 'package:flutter_simple_country_picker/flutter_simple_country_picker.dart';
 import 'package:flutter_simple_country_picker/src/widget/country_list_view.dart';
-import 'package:flutter_simple_country_picker/src/widget/country_picker_sheet_gesture.dart';
+import 'package:flutter_simple_country_picker/src/widget/country_picker_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -56,10 +56,10 @@ void main() => group('showCountryPicker -', () {
         await tester.tap(find.text('Open'));
         await tester.pumpAndSettle();
 
-        final sheet = find.byType(CountryPickerSheetGesture);
+        final sheet = find.byType(CountryPickerSheet);
         final bounds = tester.getRect(find.byType(ClipRSuperellipse).first);
-        final draggableSheet = tester.widget<CountryPickerSheetGesture>(
-          find.byType(CountryPickerSheetGesture),
+        final draggableSheet = tester.widget<CountryPickerSheet>(
+          find.byType(CountryPickerSheet),
         );
         expect(draggableSheet.initialSize, initialSize ?? (expand ? 1 : .65));
         await tester.dragFrom(

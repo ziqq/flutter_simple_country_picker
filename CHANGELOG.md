@@ -45,6 +45,8 @@
 - **FIXED**: glass backdrop filters no longer restore a rectangular surface behind sheet corners; the isolated sheet clip also supplies the coordinate origin for the progressive header blur in partial and full-height presentations
 - **FIXED**: countries without a translation (e.g. Croatia in Turkish) use their original name for sorting and grouping and remain visible
 - **FIXED**: grouped pickers virtualize country rows in one lazy list with scrolling letter headers and alphabet navigation
+- **FIXED**: country rows share the text height measured for the list, avoiding repeated text layout during scrolling, search and alphabet navigation
+- **FIXED**: the picker search uses a clipped backdrop blur without grouping the entire scaffold
 - **FIXED**: repeated color-emoji raster work in the picker: flags reuse GPU images through Flutter's bounded `ImageCache` and refresh after text-style, density or system-font changes; preparation is limited to two images per frame while original text remains visible, and disabled caching or selectable text retains the original renderer
 - **FIXED**: repeated diacritic folding and case normalization while sorting localized countries: comparison keys are computed once per country while preserving the existing display order and original-name fallback
 - **FIXED**: the default `InkSparkle` shader is no longer created for country-row presses; the gray highlight, country selection and flag rendering are preserved, while custom splash factories retain their effects

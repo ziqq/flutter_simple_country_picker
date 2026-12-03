@@ -3,6 +3,7 @@
  * Date: 4 November 2026
  */
 
+import 'package:flutter_simple_country_picker/src/constant/constants.dart';
 import 'package:flutter_simple_country_picker/src/constant/country_phone_display_patterns.g.dart';
 import 'package:flutter_simple_country_picker/src/constant/country_phone_rules.g.dart';
 import 'package:flutter_simple_country_picker/src/model/country.dart';
@@ -16,14 +17,8 @@ class CountryPhoneFormatResolver {
   CountryPhoneFormatResolver(this.country)
     : rules = countryPhoneRules[country.countryCode.toUpperCase()],
       _displayPatterns = countryPhoneDisplayPatterns[country.e164Key]
-          ?.map(
-            (pattern) =>
-                (prefix: pattern.replaceAll(_nonDigits, ''), pattern: pattern),
-          )
+          ?.map((p) => (prefix: p.replaceAll(kRegExpNonDigit, ''), pattern: p))
           .toList(growable: false);
-
-  static final RegExp _nonDigits = RegExp(r'\D');
-  static final RegExp _digit = RegExp(r'\d');
 
   /// Selected country, including any region prefix embedded in its calling code.
   final Country country;
@@ -31,11 +26,11 @@ class CountryPhoneFormatResolver {
   /// Pinned metadata, or null for a region without compatible numbering data.
   final CountryPhoneRules? rules;
 
-  /// Region-specific templates, or `null` to use the country's legacy mask.
-  final List<({String prefix, String pattern})>? _displayPatterns;
-
   /// Prefix expressions compiled on demand and reused while the user types.
   final Map<String, RegExp> _prefixes = <String, RegExp>{};
+
+  /// Region-specific templates, or `null` to use the country's legacy mask.
+  final List<({String prefix, String pattern})>? _displayPatterns;
 
   /// Returns supported lengths for the supplied local [digits].
   ///
@@ -49,8 +44,9 @@ class CountryPhoneFormatResolver {
     final covered = <int>{};
     for (final format in data.formats) {
       covered.addAll(format.groupLengths.keys);
-      if (_leadingDigitsMatchLength(format, national) >= 0)
+      if (_leadingDigitsMatchLength(format, national) >= 0) {
         matched.addAll(format.groupLengths.keys);
+      }
     }
     final result = <int>[
       for (final length in data.possibleLengths)
@@ -76,7 +72,7 @@ class CountryPhoneFormatResolver {
     required bool stripTrunk,
     required bool allowImplicitCode,
   }) {
-    var digits = text.replaceAll(_nonDigits, '');
+    var digits = text.replaceAll(kRegExpNonDigit, '');
     final input = CountryUtil.trimPhoneInput(text);
     final hasAccessCode = input.startsWith('00');
     final international = input.startsWith('+') || hasAccessCode;
@@ -127,7 +123,7 @@ class CountryPhoneFormatResolver {
       final character = pattern[position++];
       final isSlot = useLegacySlots
           ? '0#A'.contains(character)
-          : character == 'X' || _digit.hasMatch(character);
+          : character == 'X' || kRegExpDigit.hasMatch(character);
       if (isSlot) {
         result.write(digits[digitIndex++]);
       } else {

@@ -49,6 +49,7 @@ import 'widget_test/country_scope_test.dart' as widget_countries_scope_test;
 import 'widget_test/country_test.dart' as widget_country_test;
 import 'widget_test/show_country_picker_test.dart'
     as widget_show_country_picker_test;
+import 'widget_test/util_test.dart' as util_test;
 
 void main() {
   group('flutter_simple_country_picker -', () {
@@ -82,6 +83,7 @@ void main() {
       widget_countries_scope_test.main();
       widget_country_test.main();
       widget_show_country_picker_test.main();
+      util_test.main();
     });
   });
 }

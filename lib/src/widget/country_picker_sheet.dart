@@ -9,12 +9,12 @@ import 'package:flutter/widgets.dart';
 
 /// Coordinates list scrolling and a separately started sheet-dismiss gesture.
 @internal
-class CountryPickerSheetGesture extends StatefulWidget {
-  /// Creates the sheet coordinator without installing another drag recognizer.
-  const CountryPickerSheetGesture({
+class CountryPickerSheet extends StatefulWidget {
+  /// Creates a resizable country picker sheet.
+  const CountryPickerSheet({
     required this.initialSize,
     required this.minSize,
-    required this.canDismiss,
+    required this.shouldCloseOnSwipeDown,
     required this.onDismiss,
     required this.builder,
     super.key,
@@ -27,7 +27,7 @@ class CountryPickerSheetGesture extends StatefulWidget {
   final double minSize;
 
   /// Whether a downward gesture started at the top may dismiss the route.
-  final bool canDismiss;
+  final bool shouldCloseOnSwipeDown;
 
   /// Dismisses the enclosing route after a deliberate sheet drag.
   final VoidCallback onDismiss;
@@ -37,7 +37,7 @@ class CountryPickerSheetGesture extends StatefulWidget {
 
   /// Expands the enclosing picker for search without exposing a public API.
   static bool expandOf(BuildContext context) {
-    final state = context.findAncestorStateOfType<_SheetGestureState>();
+    final state = context.findAncestorStateOfType<_CountryPickerSheetState>();
     if (state == null) return false;
     // A full-height sheet may have equal animation bounds. Animating it again
     // would divide by a zero range when calculating the animation duration.
@@ -48,8 +48,8 @@ class CountryPickerSheetGesture extends StatefulWidget {
 
   /// Gives the header its own drag recognizer when only it can dismiss.
   static Widget headerDragOf(BuildContext context, Widget header) {
-    final state = context.findAncestorStateOfType<_SheetGestureState>();
-    if (state == null || state.widget.canDismiss) {
+    final state = context.findAncestorStateOfType<_CountryPickerSheetState>();
+    if (state == null || state.widget.shouldCloseOnSwipeDown) {
       return header;
     }
     return GestureDetector(
@@ -64,29 +64,30 @@ class CountryPickerSheetGesture extends StatefulWidget {
   }
 
   @override
-  State<CountryPickerSheetGesture> createState() => _SheetGestureState();
+  State<CountryPickerSheet> createState() => _CountryPickerSheetState();
 }
 
 /// Owns the translation animation; the sheet subtree stays stable while moving.
-class _SheetGestureState extends State<CountryPickerSheetGesture>
+class _CountryPickerSheetState extends State<CountryPickerSheet>
     with TickerProviderStateMixin {
   /// Translates the sheet during a pull that starts at the top.
   late final AnimationController _offset = AnimationController.unbounded(
-    vsync: this,
     duration: const Duration(milliseconds: 250),
+    vsync: this,
   );
 
   /// Resizes the sheet between its minimum and full-height detents.
   late final AnimationController _size = AnimationController(
-    vsync: this,
-    value: widget.initialSize,
-    lowerBound: widget.minSize,
     duration: const Duration(milliseconds: 250),
+    lowerBound: widget.minSize,
+    value: widget.initialSize,
+    vsync: this,
   );
+
+  late final _SheetScrollController _scroll = _SheetScrollController(this);
 
   /// Used to convert fractional detents to the drag distance in pixels.
   double _availableHeight = 1;
-  late final _SheetScrollController _scroll = _SheetScrollController(this);
 
   @override
   void dispose() {
@@ -105,7 +106,7 @@ class _SheetGestureState extends State<CountryPickerSheetGesture>
   /// Uses sheet-drag velocity only, never momentum from a list fling.
   void release(double velocity, {bool fromHeader = false}) {
     final height = _availableHeight * _size.value;
-    if ((widget.canDismiss || fromHeader) &&
+    if ((widget.shouldCloseOnSwipeDown || fromHeader) &&
         (_offset.value > height * .25 ||
             (_offset.value > kTouchSlop && velocity > 700))) {
       widget.onDismiss();
@@ -136,14 +137,18 @@ class _SheetGestureState extends State<CountryPickerSheetGesture>
       return AnimatedBuilder(
         animation: Listenable.merge(<Listenable>[_offset, _size]),
         child: GestureDetector(
-          onVerticalDragStart: widget.canDismiss ? (_) => _offset.stop() : null,
-          onVerticalDragUpdate: widget.canDismiss
+          onVerticalDragStart: widget.shouldCloseOnSwipeDown
+              ? (_) => _offset.stop()
+              : null,
+          onVerticalDragUpdate: widget.shouldCloseOnSwipeDown
               ? (details) => pull(details.primaryDelta ?? 0)
               : null,
-          onVerticalDragEnd: widget.canDismiss
+          onVerticalDragEnd: widget.shouldCloseOnSwipeDown
               ? (details) => release(details.velocity.pixelsPerSecond.dy)
               : null,
-          onVerticalDragCancel: widget.canDismiss ? () => release(0) : null,
+          onVerticalDragCancel: widget.shouldCloseOnSwipeDown
+              ? () => release(0)
+              : null,
           child: widget.builder(context, _scroll),
         ),
         builder: (context, child) => Align(
@@ -166,7 +171,7 @@ class _SheetGestureState extends State<CountryPickerSheetGesture>
 class _SheetScrollController extends ScrollController {
   _SheetScrollController(this.owner);
 
-  final _SheetGestureState owner;
+  final _CountryPickerSheetState owner;
 
   @override
   ScrollPosition createScrollPosition(
@@ -190,7 +195,7 @@ class _SheetScrollPosition extends ScrollPositionWithSingleContext {
     super.oldPosition,
   });
 
-  final _SheetGestureState owner;
+  final _CountryPickerSheetState owner;
   bool _startedAtTop = false;
   bool _dragging = false;
 
@@ -223,7 +228,7 @@ class _SheetScrollPosition extends ScrollPositionWithSingleContext {
     }
     if (_dragging &&
         _startedAtTop &&
-        owner.widget.canDismiss &&
+        owner.widget.shouldCloseOnSwipeDown &&
         (owner._offset.value > 0 ||
             (effectiveDelta > 0 && pixels <= minScrollExtent))) {
       final before = owner._offset.value;

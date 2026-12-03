@@ -8,8 +8,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_simple_country_picker/src/constant/typedef.dart';
 import 'package:flutter_simple_country_picker/src/theme/country_picker_theme.dart';
 import 'package:flutter_simple_country_picker/src/widget/country_list_view.dart';
-import 'package:flutter_simple_country_picker/src/widget/country_picker_controls.dart';
-import 'package:flutter_simple_country_picker/src/widget/country_picker_sheet_gesture.dart';
+import 'package:flutter_simple_country_picker/src/widget/country_picker_sheet.dart';
 import 'package:flutter_simple_country_picker/src/widget/country_picker_surface.dart';
 import 'package:material_ui/material_ui.dart'
     show
@@ -19,6 +18,7 @@ import 'package:material_ui/material_ui.dart'
         Radius,
         showModalBottomSheet,
         ShapeDecoration,
+        Theme,
         RoundedSuperellipseBorder,
         DecoratedBox,
         Colors;
@@ -55,8 +55,8 @@ import 'package:material_ui/material_ui.dart'
 /// {@endtemplate}
 void showCountryPicker({
   required BuildContext context,
-  SelectedCountry? selected,
   SelectCountryCallback? onSelect,
+  SelectedCountry? selected,
   VoidCallback? whenComplete,
 
   // Country list.
@@ -70,11 +70,11 @@ void showCountryPicker({
   bool autofocus = false,
 
   // Sheet presentation.
-  bool expand = true,
-  bool isScrollControlled = true,
   double? initialChildSize,
   double? minChildSize,
+  bool expand = true,
   bool isDismissible = true,
+  bool isScrollControlled = true,
   bool shouldCloseOnSwipeDown = false,
   bool useRootNavigator = true,
   bool useSafeArea = true,
@@ -89,17 +89,21 @@ void showCountryPicker({
   final pickerTheme = CountryPickerTheme.resolve(context);
   final hapticFeedbackEnabled = useHapticFeedback ?? true;
 
-  Widget buildSheet(BuildContext context) => CountryPickerSheetGesture(
+  Widget buildSheet(BuildContext context) => CountryPickerSheet(
     initialSize: initialChildSize ?? (expand ? 1.0 : .65),
+    shouldCloseOnSwipeDown: shouldCloseOnSwipeDown,
     minSize: effectiveMinChildSize,
-    canDismiss: shouldCloseOnSwipeDown,
-    onDismiss: () =>
-        Navigator.of(context, rootNavigator: useRootNavigator).pop<void>(),
+    onDismiss: () {
+      Navigator.of(context, rootNavigator: useRootNavigator).pop<void>();
+    },
     builder: (context, controller) {
-      final theme = CountryPickerTheme.resolve(context);
-      final radius = Radius.circular(theme.sheetCornerRadius);
+      final theme = Theme.of(context);
+      final pickerTheme = CountryPickerTheme.resolve(context);
+      final radius = Radius.circular(pickerTheme.sheetCornerRadius);
       final borderRadius = BorderRadius.only(topLeft: radius, topRight: radius);
-      final color = countryPickerSheetBackgroundColor(context, theme);
+      final color = theme.brightness == .light
+          ? pickerTheme.secondaryBackgroundColor
+          : pickerTheme.backgroundColor;
       final content = CountryListView(
         exclude: exclude,
         favorites: favorites,
@@ -111,10 +115,10 @@ void showCountryPicker({
         showSearch: showSearch,
         showPhoneCode: showPhoneCode,
         showWorldWide: showWorldWide,
-        useRootNavigator: useRootNavigator,
-        useHapticFeedback: hapticFeedbackEnabled,
-        surfaceBuilder: surfaceBuilder,
         scrollController: controller,
+        surfaceBuilder: surfaceBuilder,
+        useHapticFeedback: hapticFeedbackEnabled,
+        useRootNavigator: useRootNavigator,
       );
       // The full-width scroll edge paints into the corners too. Clip the whole
       // surface once so its shade cannot reveal a rectangular sheet beneath it.
@@ -143,8 +147,8 @@ void showCountryPicker({
     isDismissible: isDismissible,
     isScrollControlled: isScrollControlled || expand,
     enableDrag: false,
-    useRootNavigator: useRootNavigator,
     useSafeArea: useSafeArea,
+    useRootNavigator: useRootNavigator,
     builder: (_) => CupertinoUserInterfaceLevel(
       data: .base,
       child: Builder(builder: buildSheet),

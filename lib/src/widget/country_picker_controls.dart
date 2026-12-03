@@ -17,173 +17,15 @@ import 'package:flutter_simple_country_picker/src/widget/country_picker_scroll_e
 import 'package:flutter_simple_country_picker/src/widget/country_picker_surface.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Measures one text line using the same scale and direction as the list.
-double _ios26TextHeight(BuildContext context, TextStyle? style) {
-  final painter = TextPainter(
-    text: TextSpan(text: 'Mg', style: style),
-    textDirection: Directionality.of(context),
-    textScaler: MediaQuery.textScalerOf(context),
-    maxLines: 1,
-  )..layout();
-  final height = painter.height;
-  painter.dispose();
-  return height;
-}
-
-/// Whether enlarged text needs the calling code below the country names.
-/// This keeps the flag and name usable when a trailing code consumes the row.
-@internal
-bool countryPickerUsesLargeRows(
-  BuildContext context,
-  CountryPickerTheme theme,
-) {
-  final style = theme.textStyle ?? DefaultTextStyle.of(context).style;
-  final fontSize = style.fontSize ?? 14;
-  return MediaQuery.textScalerOf(context).scale(fontSize) *
-          (style.height ?? 1.2) >
-      kMinInteractiveDimension;
-}
-
-/// Measures a country row at the current text scale.
-@internal
-double countryPickerCountryHeight(
-  BuildContext context,
-  CountryPickerTheme theme,
-) =>
-    math.max(
-      MediaQuery.textScalerOf(context).scale(theme.flagSize ?? 22),
-      _ios26TextHeight(context, theme.textStyle?.copyWith(height: 1.2)),
-    ) +
-    _ios26TextHeight(context, theme.secondaryTextStyle) +
-    (countryPickerUsesLargeRows(context, theme)
-        ? _ios26TextHeight(context, theme.textStyle?.copyWith(height: 1.2))
-        : 0) +
-    theme.padding * 1.25;
-
-/// Measures a scrolling letter header.
-/// The first header omits the larger spacing that separates later groups.
-@internal
-double countryPickerGroupHeight(
-  BuildContext context,
-  CountryPickerTheme theme, {
-  bool first = false,
-}) => math.max(
-  first ? 26 : theme.padding * 3.5,
-  MediaQuery.textScalerOf(context).scale(13) +
-      (first ? theme.padding / 2 : theme.padding * 2),
-);
-
-/// Separates light country groups while retaining the dark list surface.
-///
-/// All callers pass a resolved theme with both background colors populated.
-@internal
-Color countryPickerSheetBackgroundColor(
-  BuildContext context,
-  CountryPickerTheme theme,
-) =>
-    (Theme.of(context).brightness == Brightness.light
-        ? theme.secondaryBackgroundColor ?? theme.backgroundColor
-        : theme.backgroundColor) ??
-    Theme.of(context).colorScheme.surface; // coverage:ignore-line
-
-/// Insets header controls below the rounded edge with space before the list.
-@internal
-EdgeInsets countryPickerHeaderPadding(CountryPickerTheme theme) =>
-    EdgeInsets.only(top: theme.padding, bottom: theme.padding / 2);
-
-/// Minimum touch target from the platform's SDK control convention.
-@internal
-double countryPickerMinimumControlHeight(BuildContext context) =>
-    Theme.of(context).platform == TargetPlatform.android
-    ? kMinInteractiveDimension
-    : kCountryPickerControlHeight;
-
-/// Measures a search or close control at the current text scale.
-@internal
-double countryPickerControlHeight(
-  BuildContext context,
-  CountryPickerTheme theme,
-) => math.max(
-  countryPickerMinimumControlHeight(context),
-  _ios26TextHeight(context, theme.textStyle?.copyWith(height: 1.3)) +
-      theme.padding,
-);
-
-/// Exact offsets share the row and header geometry used by the lazy delegate.
-/// No offstage country widgets are built to support alphabet navigation.
-/// A null [target] returns the total extent of all groups.
-@internal
-double countryPickerGroupOffset(
-  BuildContext context,
-  CountryPickerTheme theme,
-  List<(String, List<Country>)> groups,
-  String? target,
-) {
-  final row = countryPickerCountryHeight(context, theme);
-  final divider = 1 / MediaQuery.devicePixelRatioOf(context);
-  var offset = 0.0;
-  for (final (letter, countries) in groups) {
-    if (letter == target) return offset;
-    if (letter.isNotEmpty) {
-      offset += countryPickerGroupHeight(context, theme, first: offset == 0);
-    }
-    offset += countries.length * row;
-    if (countries.length > 1) offset += (countries.length - 1) * divider;
-  }
-  return offset;
-}
-
-/// Keeps alphabet jumps independent of the currently built viewport children.
-@internal
-class CountryPickerExtentDelegate extends SliverChildBuilderDelegate {
-  /// Creates a lazy delegate with an exact total content extent.
-  CountryPickerExtentDelegate(
-    super.builder, {
-    required super.childCount,
-    required this.extent,
-  });
-
-  /// The measured total extent of all rows, dividers and letter headers.
-  final double extent;
-
-  @override
-  double estimateMaxScrollOffset(
-    int firstIndex,
-    int lastIndex,
-    double leadingScrollOffset,
-    double trailingScrollOffset,
-  ) => extent;
-}
-
-/// Resolves the stock floating search surface for the current brightness.
-ShapeDecoration _countryPickerSurfaceDecoration(
-  BuildContext context,
-  OutlinedBorder shape,
-) {
-  final theme = CountryPickerTheme.resolve(context);
-  final materialTheme = Theme.of(context);
-  final border = BorderSide(
-    color: theme.dividerColor ?? materialTheme.dividerColor,
-    width: 1 / MediaQuery.devicePixelRatioOf(context),
-  );
-  return ShapeDecoration(
-    // The resolved theme always supplies a secondary background color.
-    color:
-        (theme.secondaryBackgroundColor ??
-                // coverage:ignore-start
-                materialTheme.colorScheme.surfaceContainer
-            // coverage:ignore-end
-            )
-            .withValues(alpha: .8),
-    shape: shape.copyWith(side: border),
-  );
-}
+const double _kSearchGapDivisor = 1.6;
+const double _kGlassBlurSigma = 8;
 
 /// An accessible close control with theme-driven fake-glass painting.
 class _CountryPickerCloseButton extends StatelessWidget {
   /// Creates a close control whose gesture and semantics are owned by the picker.
   const _CountryPickerCloseButton({
     required this.onClose,
+    required this.size,
     this.surfaceBuilder,
     this.pressAlignment = Alignment.center,
     this.isHeader = false,
@@ -192,6 +34,9 @@ class _CountryPickerCloseButton extends StatelessWidget {
 
   /// Dismisses the enclosing picker route.
   final VoidCallback onClose;
+
+  /// Side length of the close control in logical pixels.
+  final double size;
 
   /// Replaces the stock glass painting while retaining picker interactions.
   final CountryPickerSurfaceBuilder? surfaceBuilder;
@@ -205,21 +50,19 @@ class _CountryPickerCloseButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const shape = CircleBorder();
-    final theme = CountryPickerTheme.resolve(context);
-    final materialTheme = Theme.of(context);
+    final theme = Theme.of(context);
+    final pickerTheme = CountryPickerTheme.resolve(context);
     final highContrast = MediaQuery.highContrastOf(context);
-    final dark = materialTheme.brightness == Brightness.dark;
-    final foreground =
-        theme.textStyle?.color ?? materialTheme.colorScheme.onSurface;
-    // The resolved theme always supplies a secondary background color.
-    final fill =
-        theme.secondaryBackgroundColor ??
-        materialTheme.colorScheme.surfaceContainer; // coverage:ignore-line
-    final android = materialTheme.platform == TargetPlatform.android;
-    final background =
-        theme.backgroundColor ?? materialTheme.colorScheme.surface;
+    final dark = theme.brightness == Brightness.dark;
+    final foreground = pickerTheme.textStyle?.color;
+    final fill = pickerTheme.secondaryBackgroundColor;
+    final borderColor = highContrast && foreground != null
+        ? foreground
+        : pickerTheme.dividerColor;
+    final isAndroid = defaultTargetPlatform == TargetPlatform.android;
     final ShapeDecoration? interactionDecoration;
-    if (isHeader && android && !highContrast) {
+    if (pickerTheme.backgroundColor case final Color background
+        when isHeader && isAndroid && !highContrast && foreground != null) {
       interactionDecoration = ShapeDecoration(
         color: Color.alphaBlend(
           foreground.withValues(alpha: dark ? .18 : .05),
@@ -239,7 +82,7 @@ class _CountryPickerCloseButton extends StatelessWidget {
       interactionDecoration = null;
     }
     return SizedBox.square(
-      dimension: countryPickerControlHeight(context, theme),
+      dimension: size,
       child: _Surface(
         builder: surfaceBuilder,
         pressAlignment: pressAlignment,
@@ -247,16 +90,18 @@ class _CountryPickerCloseButton extends StatelessWidget {
         interactionDecoration: interactionDecoration,
         shape: shape,
         decoration: ShapeDecoration(
-          color: highContrast ? fill : fill.withValues(alpha: .65),
-          shape: shape.copyWith(
-            side: BorderSide(
-              width: android ? 1 / MediaQuery.devicePixelRatioOf(context) : 1,
-              color: highContrast
-                  ? foreground
-                  : theme.dividerColor ?? materialTheme.dividerColor,
-            ),
-          ),
-          shadows: dark || highContrast
+          color: highContrast ? fill : fill?.withValues(alpha: .65),
+          shape: borderColor == null
+              ? shape
+              : shape.copyWith(
+                  side: BorderSide(
+                    width: isAndroid
+                        ? 1 / MediaQuery.devicePixelRatioOf(context)
+                        : 1,
+                    color: borderColor,
+                  ),
+                ),
+          shadows: dark || highContrast || foreground == null
               ? null
               : [
                   BoxShadow(
@@ -374,11 +219,11 @@ class _GlassFakeState extends State<_GlassFake>
     final highContrast = MediaQuery.highContrastOf(context);
     final search = widget.surface.type == CountryPickerSurfaceType.searchField;
     final androidClose =
-        !search && Theme.of(context).platform == TargetPlatform.android;
+        !search && defaultTargetPlatform == TargetPlatform.android;
     final restingDecoration = widget.surface.decoration;
     final filter = ui.ImageFilter.blur(
-      sigmaX: 8,
-      sigmaY: 8,
+      sigmaX: _kGlassBlurSigma,
+      sigmaY: _kGlassBlurSigma,
       tileMode: search ? TileMode.clamp : TileMode.mirror,
     );
     return LayoutBuilder(
@@ -390,7 +235,9 @@ class _GlassFakeState extends State<_GlassFake>
           // The dock gap bounds growth so neighboring surfaces keep their space.
           final growth = math.min(
             size.shortestSide * .17,
-            CountryPickerTheme.resolve(context).padding / 1.6 * 2,
+            CountryPickerTheme.resolve(context).padding /
+                _kSearchGapDivisor *
+                2,
           );
           scaleDelta = growth / size.longestSide;
         } else {
@@ -416,12 +263,11 @@ class _GlassFakeState extends State<_GlassFake>
                       restingDecoration,
                 _ => restingDecoration,
               };
-              // Keep the search field's resting paint and grouped backdrop intact.
               final Widget surface;
               if (search) {
                 surface = ClipPath(
                   clipper: ShapeBorderClipper(shape: widget.surface.shape),
-                  child: BackdropFilter.grouped(
+                  child: BackdropFilter(
                     filter: filter,
                     child: DecoratedBox(decoration: decoration, child: content),
                   ),
@@ -483,6 +329,8 @@ class CountryPickerHeader extends StatelessWidget {
   const CountryPickerHeader({
     required this.onClose,
     required this.onScrollToTop,
+    required this.backgroundColor,
+    required this.minimumControlHeight,
     this.surfaceBuilder,
     super.key,
   });
@@ -493,15 +341,22 @@ class CountryPickerHeader extends StatelessWidget {
   /// Dismisses the enclosing picker route.
   final VoidCallback onClose;
 
+  /// Surface color shared with the list underneath the header.
+  final Color backgroundColor;
+
+  /// Size of the leading control from the platform touch-target convention.
+  final double minimumControlHeight;
+
   /// Overrides stock control painting while retaining picker interactions.
   final CountryPickerSurfaceBuilder? surfaceBuilder;
 
   @override
   Widget build(BuildContext context) {
-    final theme = CountryPickerTheme.resolve(context);
-    final background = countryPickerSheetBackgroundColor(context, theme);
-    final padding = countryPickerHeaderPadding(theme);
-    final controlHeight = countryPickerMinimumControlHeight(context);
+    final pickerTheme = CountryPickerTheme.resolve(context);
+    final padding = EdgeInsets.only(
+      top: pickerTheme.padding,
+      bottom: pickerTheme.padding / 2,
+    );
     // Use the solid SDK toolbar on Android renderers without shader filters.
     final useMaterialAppBar =
         !kIsWeb &&
@@ -509,7 +364,7 @@ class CountryPickerHeader extends StatelessWidget {
         !ui.ImageFilter.isShaderFilterSupported;
     final textStyle = CountryPickerTheme.maybeOf(context)?.textStyle;
     final titleStyle = CupertinoTheme.of(context).textTheme.navTitleTextStyle
-        .copyWith(color: theme.textStyle?.color)
+        .copyWith(color: pickerTheme.textStyle?.color)
         .merge(textStyle)
         .copyWith(
           inherit: false,
@@ -532,8 +387,8 @@ class CountryPickerHeader extends StatelessWidget {
         if (!useMaterialAppBar)
           Positioned.fill(
             child: CountryPickerScrollEdgeEffect(
-              color: background,
-              extent: theme.padding * 2,
+              color: backgroundColor,
+              extent: pickerTheme.padding * 2,
             ),
           ),
         GestureDetector(
@@ -544,10 +399,10 @@ class CountryPickerHeader extends StatelessWidget {
               ? AppBar(
                   automaticallyImplyLeading: false,
                   centerTitle: true,
-                  toolbarHeight: controlHeight + padding.vertical,
+                  toolbarHeight: minimumControlHeight + padding.vertical,
                   // Keep the centered title clear of the floating close control.
-                  titleSpacing: theme.padding + controlHeight,
-                  backgroundColor: background,
+                  titleSpacing: pickerTheme.padding + minimumControlHeight,
+                  backgroundColor: backgroundColor,
                   foregroundColor: titleStyle.color,
                   elevation: 0,
                   scrolledUnderElevation: 0,
@@ -559,13 +414,13 @@ class CountryPickerHeader extends StatelessWidget {
               : Padding(
                   padding: padding,
                   child: CupertinoNavigationBar(
-                    bottom: Theme.of(context).platform == TargetPlatform.android
+                    bottom: defaultTargetPlatform == TargetPlatform.android
                         ? const PreferredSize(
                             preferredSize: Size.fromHeight(4),
                             child: SizedBox(height: 4),
                           )
                         : null,
-                    backgroundColor: background.withValues(alpha: 0),
+                    backgroundColor: backgroundColor.withValues(alpha: 0),
                     border: null,
                     automaticBackgroundVisibility: false,
                     enableBackgroundFilterBlur: false,
@@ -573,7 +428,7 @@ class CountryPickerHeader extends StatelessWidget {
                     automaticallyImplyMiddle: false,
                     transitionBetweenRoutes: false,
                     padding: EdgeInsetsDirectional.symmetric(
-                      horizontal: theme.padding,
+                      horizontal: pickerTheme.padding,
                     ),
                     // The control paints above the toolbar's background clip.
                     leading: const SizedBox.square(
@@ -597,18 +452,18 @@ class CountryPickerHeader extends StatelessWidget {
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: Padding(
-                  padding: EdgeInsetsDirectional.only(start: theme.padding),
-                  child: SizedBox.square(
-                    dimension: controlHeight,
-                    child: _CountryPickerCloseButton(
-                      key: const ValueKey<String>(
-                        'country_picker_header_close_button',
-                      ),
-                      onClose: onClose,
-                      surfaceBuilder: surfaceBuilder,
-                      pressAlignment: Alignment.topCenter,
-                      isHeader: true,
+                  padding: EdgeInsetsDirectional.only(
+                    start: pickerTheme.padding,
+                  ),
+                  child: _CountryPickerCloseButton(
+                    key: const ValueKey<String>(
+                      'country_picker_header_close_button',
                     ),
+                    onClose: onClose,
+                    size: minimumControlHeight,
+                    surfaceBuilder: surfaceBuilder,
+                    pressAlignment: Alignment.topCenter,
+                    isHeader: true,
                   ),
                 ),
               ),
@@ -629,6 +484,7 @@ class CountryPickerSearchDock extends StatelessWidget {
     required this.focusNode,
     required this.autofocus,
     required this.onClose,
+    required this.height,
     this.surfaceBuilder,
     super.key,
   });
@@ -645,55 +501,71 @@ class CountryPickerSearchDock extends StatelessWidget {
   /// Dismisses the enclosing picker route.
   final VoidCallback onClose;
 
+  /// Height of the controls, including the current text scale.
+  final double height;
+
   /// Overrides painting of the search and close surfaces.
   final CountryPickerSurfaceBuilder? surfaceBuilder;
 
   @override
   Widget build(BuildContext context) {
-    final theme = CountryPickerTheme.resolve(context);
-    final color =
-        theme.textStyle?.color ?? Theme.of(context).colorScheme.onSurface;
+    final pickerTheme = CountryPickerTheme.resolve(context);
+    final searchStyle = pickerTheme.searchTextStyle;
+    final placeholder = CountryLocalizations.of(context).searchPlaceholder;
+    final gap = pickerTheme.padding / _kSearchGapDivisor;
     const shape = StadiumBorder();
+    final dividerColor = pickerTheme.dividerColor;
+    final decoration = ShapeDecoration(
+      color: pickerTheme.secondaryBackgroundColor?.withValues(alpha: .8),
+      shape: dividerColor == null
+          ? shape
+          : shape.copyWith(
+              side: BorderSide(
+                color: dividerColor,
+                width: 1 / MediaQuery.devicePixelRatioOf(context),
+              ),
+            ),
+    );
     return SizedBox(
-      height: countryPickerControlHeight(context, theme),
+      height: height,
       child: Row(
         crossAxisAlignment: .stretch,
-        spacing: theme.padding / 1.6,
+        spacing: gap,
         children: <Widget>[
           Expanded(
             child: _Surface(
-              decoration: _countryPickerSurfaceDecoration(context, shape),
+              decoration: decoration,
               builder: surfaceBuilder,
               type: .searchField,
               shape: shape,
               child: Semantics(
-                label: CountryLocalizations.of(context).searchPlaceholder,
+                label: placeholder,
                 child: CupertinoSearchTextField(
                   autofocus: autofocus,
                   focusNode: focusNode,
                   controller: controller,
                   onSuffixTap: controller.clear,
                   onSubmitted: (_) => focusNode.unfocus(),
-                  style: theme.searchTextStyle?.copyWith(
-                    height: theme.searchTextStyle?.height ?? 1.3,
+                  style: searchStyle?.copyWith(
+                    height:
+                        searchStyle.height ?? kCountryPickerControlTextHeight,
                   ),
-                  placeholderStyle: theme.searchTextStyle?.copyWith(
-                    color: theme.searchTextStyle?.color?.withValues(alpha: .5),
-                    height: 1.3,
+                  placeholderStyle: searchStyle?.copyWith(
+                    color: searchStyle.color?.withValues(alpha: .5),
+                    height: kCountryPickerControlTextHeight,
                   ),
-                  placeholder: CountryLocalizations.of(context)
-                      .searchPlaceholder,
+                  placeholder: placeholder,
                   prefixInsets: EdgeInsetsDirectional.only(
-                    start: theme.padding,
+                    start: pickerTheme.padding,
                   ),
                   padding: EdgeInsetsDirectional.symmetric(
-                    horizontal: theme.padding / 2,
+                    horizontal: pickerTheme.padding / 2,
                   ),
-                  suffixInsets: EdgeInsetsDirectional.only(
-                    end: theme.padding / 1.6,
-                  ),
+                  suffixInsets: EdgeInsetsDirectional.only(end: gap),
                   decoration: const BoxDecoration(),
-                  itemColor: color,
+                  itemColor:
+                      pickerTheme.textStyle?.color ??
+                      CupertinoColors.secondaryLabel,
                   itemSize: 22,
                 ),
               ),
@@ -701,6 +573,7 @@ class CountryPickerSearchDock extends StatelessWidget {
           ),
           _CountryPickerCloseButton(
             onClose: onClose,
+            size: height,
             surfaceBuilder: surfaceBuilder,
             key: const ValueKey<String>('country_picker_close_button'),
           ),
@@ -745,9 +618,9 @@ class _CountryPickerAlphabetState extends State<CountryPickerAlphabet> {
         if (letter.isNotEmpty) letter,
     ];
     if (letters.isEmpty) return const SizedBox.shrink();
-    final theme = CountryPickerTheme.resolve(context);
+    final pickerTheme = CountryPickerTheme.resolve(context);
     // The hit target stays wide while glyphs center in the outer list padding.
-    final shift = (CountryPickerAlphabet.width - theme.padding) / 2;
+    final shift = (CountryPickerAlphabet.width - pickerTheme.padding) / 2;
     final letterOffset = Offset(
       Directionality.of(context) == TextDirection.rtl ? -shift : shift,
       0,
@@ -815,7 +688,7 @@ class _CountryPickerAlphabetState extends State<CountryPickerAlphabet> {
                                   ),
                                   height: 1,
                                   fontWeight: .w600,
-                                  color: theme.accentColor,
+                                  color: pickerTheme.accentColor,
                                 ),
                                 textScaler: .noScaling,
                               ),

@@ -93,6 +93,18 @@ make generate-json
 - `.pubignore` intentionally excludes `coverage/`, `build/`, `reports/`, and `doc/api/`, while keeping example source files.
 - If you add large example assets or generated files, confirm they are intended to ship in the package archive.
 
+### Source cleanup and local artifacts
+
+- Use `theme` for `Theme.of(context)` and `pickerTheme` for `CountryPickerTheme.resolve(context)`. Declare them in that
+  order when both are needed.
+- Use `defaultTargetPlatform` for platform checks. Avoid `theme.platform`, which can be overridden by the theme.
+- Write simple expressions directly in widgets. Avoid helpers that only wrap those expressions.
+- Sort `analysis_options.yaml` alphabetically within each existing group. Keep comments with their rules and preserve lint
+  values, diagnostic severities, and exclusions. Put changes to analyzer behavior in a separate commit.
+- Keep raw traces, diagnostic screenshots, and prototype source outside the checkout or in a local `reports/` directory
+  excluded by both Git and Dart analysis. Record the result, reproduction method, and artifact link in the PR.
+- If a file contains local user edits, stage only the hunks for the current task. Verify the exact diff being committed.
+
 ### Release checklist
 
 - Update `CHANGELOG.md` for user-visible package changes.

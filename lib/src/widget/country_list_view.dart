@@ -3,18 +3,22 @@
  * Date: 7 October 2024
  */
 
+import 'dart:math' as math;
+
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoDynamicColor, CupertinoColors, CupertinoIcons;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_simple_country_picker/flutter_simple_country_picker.dart';
+import 'package:flutter_simple_country_picker/src/constant/constants.dart';
 import 'package:flutter_simple_country_picker/src/controller/country_controller.dart';
 import 'package:flutter_simple_country_picker/src/data/country_provider.dart';
 import 'package:flutter_simple_country_picker/src/util/country_flag_font_util.dart';
 import 'package:flutter_simple_country_picker/src/util/country_util.dart';
+import 'package:flutter_simple_country_picker/src/util/util.dart';
 import 'package:flutter_simple_country_picker/src/widget/country_flag_cache.dart';
 import 'package:flutter_simple_country_picker/src/widget/country_picker_controls.dart';
-import 'package:flutter_simple_country_picker/src/widget/country_picker_sheet_gesture.dart';
+import 'package:flutter_simple_country_picker/src/widget/country_picker_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// {@template country_list_view}
@@ -97,21 +101,22 @@ class CountryListView extends StatefulWidget {
 /// State for [CountryListView].
 class _CountriesListViewState extends State<CountryListView>
     with WidgetsBindingObserver {
-  /// Uses the sheet scroll controller when the list is presented in a modal.
-  late final ScrollController _scrollController;
-  late final CountryController _controller;
-  final FocusNode _searchFocus = FocusNode();
-
   /// Publishes the groups used by the list and the alphabet index.
   final ValueNotifier<List<(String, List<Country>)>> _groups =
       ValueNotifier<List<(String, List<Country>)>>([]);
+
+  final FocusNode _searchFocusNode = FocusNode();
+
+  /// Uses the sheet scroll controller when the list is presented in a modal.
+  late final ScrollController _scrollController;
+  late final CountryController _controller;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _searchFocus.addListener(_expandForSearch);
     _scrollController = widget.scrollController ?? ScrollController();
+    _searchFocusNode.addListener(_expandForSearch);
     _controller = CountryController(
       provider: CountryProvider(),
       favorites: widget.favorites,
@@ -132,10 +137,10 @@ class _CountriesListViewState extends State<CountryListView>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _searchFocus.dispose();
-    _groups.dispose();
     if (widget.scrollController == null) _scrollController.dispose();
+    _searchFocusNode.dispose();
     _controller.dispose();
+    _groups.dispose();
     super.dispose();
   }
 
@@ -144,8 +149,8 @@ class _CountriesListViewState extends State<CountryListView>
     if (!_scrollController.hasClients) return;
     _scrollController.animateTo(
       _scrollController.position.minScrollExtent,
+      duration: const .new(milliseconds: 1000),
       curve: Curves.easeOutCirc,
-      duration: const Duration(milliseconds: 1000),
     );
   }
 
@@ -160,7 +165,7 @@ class _CountriesListViewState extends State<CountryListView>
 
   /// Expands the sheet before the keyboard occupies the lower viewport.
   void _expandForSearch() {
-    if (_searchFocus.hasFocus) CountryPickerSheetGesture.expandOf(context);
+    if (_searchFocusNode.hasFocus) CountryPickerSheet.expandOf(context);
   }
 
   /// Dismisses the picker through its configured navigator.
@@ -171,119 +176,154 @@ class _CountriesListViewState extends State<CountryListView>
 
   @override
   Widget build(BuildContext context) {
-    final theme = CountryPickerTheme.resolve(context);
-    final controls = countryPickerControlHeight(context, theme);
+    final theme = Theme.of(context);
+    final pickerTheme = CountryPickerTheme.resolve(context);
+    final backgroundColor = theme.brightness == .light
+        ? pickerTheme.secondaryBackgroundColor
+        : pickerTheme.backgroundColor;
+    // Both background colors are supplied by CountryPickerTheme.resolve.
+    if (backgroundColor == null) {
+      throw StateError('Missing picker background.'); // coverage:ignore-line
+    }
+    final minimumControlHeight = defaultTargetPlatform == TargetPlatform.android
+        ? kMinInteractiveDimension
+        : kCountryPickerControlHeight;
+    final controlHeight = math.max(
+      minimumControlHeight,
+      computeTextHeight(
+            context,
+            (pickerTheme.textStyle ?? const TextStyle()).copyWith(
+              height: kCountryPickerControlTextHeight,
+            ),
+            null,
+            maxLines: 1,
+          ) +
+          pickerTheme.padding,
+    );
     final headerHeight =
-        countryPickerMinimumControlHeight(context) +
-        countryPickerHeaderPadding(theme).vertical;
+        minimumControlHeight + (pickerTheme.padding + pickerTheme.padding / 2);
     final headerExtent = MediaQuery.paddingOf(context).top + headerHeight;
     final showSearch = widget.showSearch ?? widget.showGroup ?? false;
     final bottom = MediaQuery.paddingOf(context).bottom;
-    final dockBottom = bottom > 0 ? bottom : theme.padding / 2;
+    final dockBottom = bottom > 0 ? bottom : pickerTheme.padding / 2;
     final dockExtent = showSearch
-        ? controls + dockBottom + theme.padding / 2
+        ? controlHeight + dockBottom + pickerTheme.padding / 2
         : bottom;
     final viewBottom = MediaQuery.viewPaddingOf(context).bottom;
+    final viewInsetsBottom = MediaQuery.viewInsetsOf(context).bottom;
     final railBottom = showSearch
-        ? controls +
-              (viewBottom > 0 ? viewBottom : theme.padding / 2) +
-              theme.padding / 2
+        ? controlHeight +
+              (viewBottom > 0 ? viewBottom : pickerTheme.padding / 2) +
+              pickerTheme.padding / 2
         : viewBottom;
-    return BackdropGroup(
-      child: Scaffold(
-        extendBodyBehindAppBar: true,
-        backgroundColor: widget.paintBackground
-            ? countryPickerSheetBackgroundColor(context, theme)
-            : Colors.transparent,
-        appBar: PreferredSize(
-          preferredSize: Size.fromHeight(headerHeight),
-          child: CountryPickerSheetGesture.headerDragOf(
-            context,
-            CountryPickerHeader(
-              onScrollToTop: handleStatusBarTap,
-              surfaceBuilder: widget.surfaceBuilder,
-              onClose: _closePicker,
-            ),
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      backgroundColor: widget.paintBackground
+          ? backgroundColor
+          : Colors.transparent,
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(headerHeight),
+        child: CountryPickerSheet.headerDragOf(
+          context,
+          CountryPickerHeader(
+            backgroundColor: backgroundColor,
+            minimumControlHeight: minimumControlHeight,
+            onScrollToTop: handleStatusBarTap,
+            surfaceBuilder: widget.surfaceBuilder,
+            onClose: _closePicker,
           ),
         ),
-        body: GestureDetector(
-          onTap: _unfocus,
-          excludeFromSemantics: true,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: <Widget>[
-              CustomScrollView(
-                controller: _scrollController,
-                physics: const AlwaysScrollableScrollPhysics(),
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                slivers: [
-                  // Keep initial rows below the header while allowing scroll-under.
-                  SliverPadding(
-                    padding: EdgeInsets.only(top: headerExtent),
-                    sliver: _CountriesList(
-                      controller: _controller,
-                      groups: _groups,
-                      favorites: widget.favorites,
-                      showPhoneCode: widget.showPhoneCode,
-                      selected: widget.selected,
-                      onSelect: widget.onSelect,
+      ),
+      body: Builder(
+        builder: (context) {
+          // Rows, group extents, and alphabet navigation share these text metrics.
+          final rowHeight = _resolveRowHeight(
+            context,
+            CountryPickerTheme.resolve(context),
+          );
+          return GestureDetector(
+            onTap: _unfocus,
+            excludeFromSemantics: true,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: <Widget>[
+                CustomScrollView(
+                  controller: _scrollController,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  slivers: [
+                    // Keep initial rows below the header while allowing scroll-under.
+                    SliverPadding(
+                      padding: EdgeInsets.only(top: headerExtent),
+                      sliver: _CountriesList(
+                        backgroundColor: backgroundColor,
+                        rowHeight: rowHeight,
+                        controller: _controller,
+                        groups: _groups,
+                        favorites: widget.favorites,
+                        showPhoneCode: widget.showPhoneCode,
+                        selected: widget.selected,
+                        onSelect: widget.onSelect,
+                      ),
+                    ),
+                    SliverToBoxAdapter(child: SizedBox(height: dockExtent)),
+                  ],
+                ),
+                PositionedDirectional(
+                  top: headerExtent,
+                  // Keep the rail's full-height geometry behind the keyboard.
+                  bottom: railBottom - viewInsetsBottom,
+                  end: 0,
+                  child: ValueListenableBuilder(
+                    valueListenable: _groups,
+                    builder: (context, groups, _) {
+                      if (_controller.search?.text.isNotEmpty ?? false) {
+                        return const SizedBox.shrink();
+                      }
+                      return CountryPickerAlphabet(
+                        groups: groups,
+                        onSelect: (letter) {
+                          if (!_scrollController.hasClients) return;
+                          final offset = _countryGroupOffset(
+                            context,
+                            pickerTheme,
+                            groups,
+                            letter,
+                            rowHeight: rowHeight,
+                          );
+                          _scrollController.jumpTo(
+                            offset.clamp(
+                              _scrollController.position.minScrollExtent,
+                              _scrollController.position.maxScrollExtent,
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+                ),
+                if ((showSearch, _controller.search) case (
+                  true,
+                  TextEditingController search,
+                ))
+                  PositionedDirectional(
+                    start: pickerTheme.padding * .75,
+                    end: pickerTheme.padding * .75,
+                    bottom: dockBottom,
+                    child: CountryPickerSearchDock(
+                      height: controlHeight,
+                      controller: search,
+                      focusNode: _searchFocusNode,
+                      autofocus: widget.autofocus,
+                      surfaceBuilder: widget.surfaceBuilder,
+                      onClose: _closePicker,
                     ),
                   ),
-                  SliverToBoxAdapter(child: SizedBox(height: dockExtent)),
-                ],
-              ),
-              PositionedDirectional(
-                top: headerExtent,
-                // Keep the rail's full-height geometry behind the keyboard.
-                bottom: railBottom - MediaQuery.viewInsetsOf(context).bottom,
-                end: 0,
-                child: ValueListenableBuilder(
-                  valueListenable: _groups,
-                  builder: (context, groups, _) {
-                    if (_controller.search?.text.isNotEmpty ?? false) {
-                      return const SizedBox.shrink();
-                    }
-                    return CountryPickerAlphabet(
-                      groups: groups,
-                      onSelect: (letter) {
-                        if (!_scrollController.hasClients) return;
-                        final offset = countryPickerGroupOffset(
-                          context,
-                          theme,
-                          groups,
-                          letter,
-                        );
-                        _scrollController.jumpTo(
-                          offset.clamp(
-                            _scrollController.position.minScrollExtent,
-                            _scrollController.position.maxScrollExtent,
-                          ),
-                        );
-                      },
-                    );
-                  },
-                ),
-              ),
-              if ((showSearch, _controller.search) case (
-                true,
-                TextEditingController search,
-              ))
-                PositionedDirectional(
-                  start: theme.padding * .75,
-                  end: theme.padding * .75,
-                  bottom: dockBottom,
-                  child: CountryPickerSearchDock(
-                    controller: search,
-                    focusNode: _searchFocus,
-                    autofocus: widget.autofocus,
-                    surfaceBuilder: widget.surfaceBuilder,
-                    onClose: _closePicker,
-                  ),
-                ),
-            ],
-          ),
-        ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -297,6 +337,8 @@ class _CountriesList extends StatefulWidget {
     required this.controller,
     required this.groups,
     required this.showPhoneCode,
+    required this.backgroundColor,
+    required this.rowHeight,
     this.favorites,
     this.selected,
     this.onSelect,
@@ -312,6 +354,12 @@ class _CountriesList extends StatefulWidget {
 
   /// Whether calling-code entries are distinguished in selection.
   final bool showPhoneCode;
+
+  /// Color painted behind scrolling group labels.
+  final Color backgroundColor;
+
+  /// Height shared by all countries at the current text settings.
+  final double rowHeight;
 
   /// {@macro select_country_notifier}
   final SelectedCountry? selected;
@@ -459,17 +507,17 @@ class _CountriesListState extends State<_CountriesList> {
 
   /// Builds compact country rows in one lazy list.
   Widget _buildSection(List<Country> countries, Country? selected) {
-    final theme = CountryPickerTheme.resolve(context);
-    final rowHeight = countryPickerCountryHeight(context, theme);
+    final pickerTheme = CountryPickerTheme.resolve(context);
     final divider = 1 / MediaQuery.devicePixelRatioOf(context);
     return SliverFixedExtentList.builder(
-      itemExtent: rowHeight + divider,
+      itemExtent: widget.rowHeight + divider,
       itemCount: countries.length,
       itemBuilder: (context, index) => Column(
         children: <Widget>[
           _CountryListTile(
             key: ValueKey<String>(countries[index].e164Key),
             country: countries[index],
+            height: widget.rowHeight,
             showPhoneCode: widget.showPhoneCode,
             selected: _isSelected(countries[index], selected),
             onSelect: _onSelect,
@@ -477,9 +525,9 @@ class _CountriesListState extends State<_CountriesList> {
           Divider(
             height: divider,
             thickness: divider,
-            color: theme.dividerColor,
-            indent: theme.padding * 2,
-            endIndent: theme.padding * 2,
+            color: pickerTheme.dividerColor,
+            indent: pickerTheme.padding * 2,
+            endIndent: pickerTheme.padding * 2,
           ),
         ],
       ),
@@ -489,7 +537,7 @@ class _CountriesListState extends State<_CountriesList> {
   /// Keeps section headers and country rows in one lazy delegate.
   Widget _buildGroupedList(
     List<(String, List<Country>)> groups,
-    CountryPickerTheme theme,
+    CountryPickerTheme pickerTheme,
     Country? selected,
   ) {
     final entries = _entries;
@@ -505,23 +553,27 @@ class _CountriesListState extends State<_CountriesList> {
           key: ValueKey<String>('header_$letter'),
           header: true,
           child: SizedBox(
-            height: countryPickerGroupHeight(context, theme, first: group == 0),
+            height: _countryGroupHeaderHeight(
+              context,
+              pickerTheme,
+              first: group == 0,
+            ),
             child: ColoredBox(
               key: ValueKey<String>('header_child_$letter'),
-              color: countryPickerSheetBackgroundColor(context, theme),
+              color: widget.backgroundColor,
               child: Padding(
                 padding: EdgeInsetsDirectional.symmetric(
-                  horizontal: theme.padding * 2,
-                ).add(EdgeInsets.only(bottom: theme.padding / 2)),
+                  horizontal: pickerTheme.padding * 2,
+                ).add(EdgeInsets.only(bottom: pickerTheme.padding / 2)),
                 child: Align(
                   alignment: AlignmentDirectional.bottomStart,
                   child: Text(
                     letter,
                     style: TextStyle(
                       height: 1,
-                      fontSize: 13,
+                      fontSize: kCountryPickerGroupLabelFontSize,
                       fontWeight: FontWeight.w600,
-                      color: theme.secondaryTextStyle?.color,
+                      color: pickerTheme.secondaryTextStyle?.color,
                     ),
                   ),
                 ),
@@ -531,9 +583,9 @@ class _CountriesListState extends State<_CountriesList> {
         );
       }
       final country = countries[index];
-      final inset = theme.padding * 2;
+      final inset = pickerTheme.padding * 2;
       final contentInset = light
-          ? (inset - theme.padding).clamp(0.0, double.infinity)
+          ? (inset - pickerTheme.padding).clamp(0.0, double.infinity)
           : inset;
       final row = Column(
         mainAxisSize: MainAxisSize.min,
@@ -541,6 +593,7 @@ class _CountriesListState extends State<_CountriesList> {
           _CountryListTile(
             key: ValueKey<String>(country.e164Key),
             country: country,
+            height: widget.rowHeight,
             showPhoneCode: widget.showPhoneCode,
             selected: _isSelected(country, selected),
             onSelect: _onSelect,
@@ -552,35 +605,38 @@ class _CountriesListState extends State<_CountriesList> {
               thickness: dividerHeight,
               indent: contentInset,
               endIndent: contentInset,
-              color: theme.dividerColor,
+              color: pickerTheme.dividerColor,
             ),
         ],
       );
-      if (!light) return row;
+      final backgroundColor = pickerTheme.backgroundColor;
+      if (!light || backgroundColor == null) return row;
       // First and last rows draw the group's outline without building the
       // intervening countries eagerly. Each row remains a lazy sliver child.
       const radius = Radius.circular(24);
       return Padding(
-        padding: EdgeInsets.symmetric(horizontal: theme.padding),
+        padding: EdgeInsets.symmetric(horizontal: pickerTheme.padding),
         child: ClipRSuperellipse(
           borderRadius: BorderRadius.vertical(
             top: index == 0 ? radius : Radius.zero,
             bottom: index == countries.length - 1 ? radius : Radius.zero,
           ),
-          child: ColoredBox(
-            color:
-                theme.backgroundColor ?? Theme.of(context).colorScheme.surface,
-            child: row,
-          ),
+          child: ColoredBox(color: backgroundColor, child: row),
         ),
       );
     }
 
     final sliver = SliverList(
-      delegate: CountryPickerExtentDelegate(
+      delegate: _CountryPickerExtentDelegate(
         itemBuilder,
         childCount: entries.length,
-        extent: countryPickerGroupOffset(context, theme, groups, null),
+        extent: _countryGroupOffset(
+          context,
+          pickerTheme,
+          groups,
+          null,
+          rowHeight: widget.rowHeight,
+        ),
       ),
     );
     return sliver;
@@ -624,6 +680,7 @@ class _CountriesListState extends State<_CountriesList> {
 class _CountryListTile extends StatelessWidget {
   const _CountryListTile({
     required this.country,
+    required this.height,
     required this.showPhoneCode,
     this.onSelect,
     this.selected = false,
@@ -636,6 +693,9 @@ class _CountryListTile extends StatelessWidget {
 
   /// Current country.
   final Country country;
+
+  /// The height measured for all rows in the country list.
+  final double height;
 
   /// Whether to show the dialing code in this tile.
   final bool showPhoneCode;
@@ -712,7 +772,7 @@ class _CountryListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = CountryPickerTheme.resolve(context);
+    final pickerTheme = CountryPickerTheme.resolve(context);
     final localization = CountryLocalizations.of(context);
     final localized = localization.getFormatedCountryNameByCode(
       country.countryCode,
@@ -720,23 +780,25 @@ class _CountryListTile extends StatelessWidget {
     final name = localized == null || localized.isEmpty
         ? country.name
         : localized;
-    final titleStyle = theme.textStyle?.copyWith(height: 1.2);
-    final large = countryPickerUsesLargeRows(context, theme);
+    final titleStyle = pickerTheme.textStyle?.copyWith(
+      height: kCountryPickerRowTextHeight,
+    );
+    final large = _usesLargeCountryRows(context, pickerTheme);
     final phone = Directionality.of(context) == TextDirection.rtl
         ? '${country.phoneCode}+'
         : '+${country.phoneCode}';
     return SizedBox(
-      height: countryPickerCountryHeight(context, theme),
+      height: height,
       child: _buildInkWell(
         context,
         nameLocalized: name,
         semanticsSelected: selected,
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: horizontalPadding ?? theme.padding * 2,
+            horizontal: horizontalPadding ?? pickerTheme.padding * 2,
           ),
           child: Row(
-            spacing: theme.padding / 2,
+            spacing: pickerTheme.padding / 2,
             children: <Widget>[
               Expanded(
                 child: Column(
@@ -744,7 +806,7 @@ class _CountryListTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Row(
-                      spacing: theme.padding / 3.2,
+                      spacing: pickerTheme.padding / 3.2,
                       children: <Widget>[
                         _CountryFlag(country),
                         Expanded(
@@ -759,7 +821,7 @@ class _CountryListTile extends StatelessWidget {
                     ),
                     Text(
                       country.name,
-                      style: theme.secondaryTextStyle,
+                      style: pickerTheme.secondaryTextStyle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -767,7 +829,7 @@ class _CountryListTile extends StatelessWidget {
                       Text(
                         phone,
                         style: titleStyle?.copyWith(
-                          color: theme.secondaryTextStyle?.color,
+                          color: pickerTheme.secondaryTextStyle?.color,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -779,7 +841,7 @@ class _CountryListTile extends StatelessWidget {
                 Text(
                   phone,
                   style: titleStyle?.copyWith(
-                    color: theme.secondaryTextStyle?.color?.withValues(
+                    color: pickerTheme.secondaryTextStyle?.color?.withValues(
                       alpha: .6,
                     ),
                   ),
@@ -789,7 +851,7 @@ class _CountryListTile extends StatelessWidget {
                   CupertinoIcons.checkmark_alt,
                   key: const ValueKey<String>('country_picker_selected_badge'),
                   size: 18,
-                  color: theme.accentColor,
+                  color: pickerTheme.accentColor,
                 ),
             ],
           ),
@@ -813,7 +875,7 @@ class _CountryFlag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = CountryPickerTheme.resolve(context);
+    final pickerTheme = CountryPickerTheme.resolve(context);
     return CountryFlagCache(
       child: Text.rich(
         TextSpan(
@@ -826,8 +888,109 @@ class _CountryFlag extends StatelessWidget {
                 : CountryFlagFontUtil.fontFamily,
           ),
         ),
-        style: TextStyle(fontSize: theme.flagSize, height: 1),
+        style: TextStyle(fontSize: pickerTheme.flagSize, height: 1),
       ),
     );
   }
+}
+
+/// Whether enlarged text needs the calling code below the country names.
+/// This keeps the flag and name usable when a trailing code consumes the row.
+bool _usesLargeCountryRows(
+  BuildContext context,
+  CountryPickerTheme pickerTheme,
+) {
+  final style = pickerTheme.textStyle ?? DefaultTextStyle.of(context).style;
+  final fontSize = style.fontSize ?? 14;
+  return MediaQuery.textScalerOf(context).scale(fontSize) *
+          (style.height ?? kCountryPickerRowTextHeight) >
+      kMinInteractiveDimension;
+}
+
+/// Measures a country row at the current text scale.
+double _resolveRowHeight(BuildContext context, CountryPickerTheme pickerTheme) {
+  final titleStyle = (pickerTheme.textStyle ?? const TextStyle()).copyWith(
+    height: kCountryPickerRowTextHeight,
+  );
+  final flagStyle = TextStyle(
+    fontFamily: CountryFlagFontUtil.fontFamily,
+    fontSize: pickerTheme.flagSize ?? kCountryPickerDefaultFlagSize,
+    height: 1,
+  );
+  final primaryHeight = computeMaxTextHeight(context, [
+    (titleStyle, null),
+    (flagStyle, null),
+  ], maxLines: 1);
+  final subtitleHeight = computeTextHeight(
+    context,
+    pickerTheme.secondaryTextStyle ?? const TextStyle(),
+    null,
+    maxLines: 1,
+  );
+  return primaryHeight +
+      subtitleHeight +
+      (_usesLargeCountryRows(context, pickerTheme)
+          ? computeTextHeight(context, titleStyle, null, maxLines: 1)
+          : 0) +
+      pickerTheme.padding * 1.25;
+}
+
+/// Measures a scrolling letter header.
+/// The first header omits the larger spacing that separates later groups.
+double _countryGroupHeaderHeight(
+  BuildContext context,
+  CountryPickerTheme pickerTheme, {
+  bool first = false,
+}) => math.max(
+  first ? 26 : pickerTheme.padding * 3.5,
+  MediaQuery.textScalerOf(context).scale(kCountryPickerGroupLabelFontSize) +
+      (first ? pickerTheme.padding / 2 : pickerTheme.padding * 2),
+);
+
+/// Exact offsets share the row and header geometry used by the lazy delegate.
+/// No offstage country widgets are built to support alphabet navigation.
+/// A null [target] returns the total extent of all groups.
+double _countryGroupOffset(
+  BuildContext context,
+  CountryPickerTheme pickerTheme,
+  List<(String, List<Country>)> groups,
+  String? target, {
+  required double rowHeight,
+}) {
+  final divider = 1 / MediaQuery.devicePixelRatioOf(context);
+  var offset = 0.0;
+  for (final (letter, countries) in groups) {
+    if (letter == target) return offset;
+    if (letter.isNotEmpty) {
+      offset += _countryGroupHeaderHeight(
+        context,
+        pickerTheme,
+        first: offset == 0,
+      );
+    }
+    offset += countries.length * rowHeight;
+    if (countries.length > 1) offset += (countries.length - 1) * divider;
+  }
+  return offset;
+}
+
+/// Keeps alphabet jumps independent of the currently built viewport children.
+class _CountryPickerExtentDelegate extends SliverChildBuilderDelegate {
+  /// Creates a lazy delegate with an exact total content extent.
+  _CountryPickerExtentDelegate(
+    super.builder, {
+    required super.childCount,
+    required this.extent,
+  });
+
+  /// The measured total extent of all rows, dividers and letter headers.
+  final double extent;
+
+  @override
+  double estimateMaxScrollOffset(
+    int firstIndex,
+    int lastIndex,
+    double leadingScrollOffset,
+    double trailingScrollOffset,
+  ) => extent;
 }
