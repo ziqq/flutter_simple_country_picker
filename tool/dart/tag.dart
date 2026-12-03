@@ -8,6 +8,7 @@ import 'dart:io';
 
 import 'package:collection/collection.dart';
 import 'package:l/l.dart';
+import 'package:pub_semver/pub_semver.dart';
 
 /// Creates and pushes the tag for the version in `pubspec.yaml`.
 ///
@@ -46,9 +47,9 @@ void main() => runZonedGuarded<void>(
     final version = versionLine.split(':')[1].trim();
     l.i('Found version: $version');
 
-    final versionParts = version.split('.');
-    if (versionParts.length != 3 ||
-        versionParts.any((e) => int.tryParse(e) == null)) {
+    try {
+      Version.parse(version);
+    } on FormatException {
       l.e('Invalid version format: $version');
       exit(1);
     }

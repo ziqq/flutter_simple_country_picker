@@ -12,7 +12,7 @@ behavior-changing API updates.
 
 ## To 1.0.0
 
-Version 1.0.0 requires Flutter 3.50.1 and Dart 3.14.0. The picker and
+The 1.0.0 series requires Flutter 3.50.1 and Dart 3.14.0. The picker and
 `CountryPickerTheme` now use the standalone Flutter design packages.
 Import `MaterialApp`, `ThemeData`, and `ThemeExtension` from `material_ui`
 when configuring the picker. Use `cupertino_ui` for the Cupertino

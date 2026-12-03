@@ -5,7 +5,7 @@ description: >
   Allows users to select a country from a comprehensive list.
   Supports Android, iOS, web, Windows and Linux platforms.
 
-version: 1.0.0
+version: 1.0.0-dev.1
 
 homepage: https://github.com/ziqq/flutter_simple_country_picker
 
@@ -68,6 +68,7 @@ dev_dependencies:
   # Utilities
   crypto: ^3.0.5
   xml: ^6.6.1
+  pub_semver: ^2.1.4
 
   # Test utilities
   mockito: ^5.4.5

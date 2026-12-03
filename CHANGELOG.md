@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0
+## 1.0.0-dev.1
 - **ADDED**: scrolling the country list expands the sheet, which snaps to its initial or full height
 - **ADDED**: `surfaceBuilder` to `showCountryPicker`, `CountryPhoneInput` and `CountryPhoneInput.extended`, and `CountryPickerSurface`, to paint custom surfaces (e.g. liquid glass) behind the search field and close button
 - **ADDED**: semantics for country tiles, group headers and the `CountryPhoneInput` country buttons; emoji flags are no longer announced
