@@ -64,10 +64,10 @@ jobs:
       threshold: 50
       # Avoid downloading every desktop SDK when mise refreshes checksums.
       MISE_LOCKFILE_PLATFORMS: linux-x64
-    timeout-minutes: 15
     concurrency:
       group: checkout-${{ github.workflow }}-${{ github.ref_name }}
       cancel-in-progress: true
+    timeout-minutes: 15
     steps:
       - name: Get latest code
         id: checkout
@@ -75,17 +75,17 @@ jobs:
         with:
           sparse-checkout: |
             .github
-            pubspec.yaml
             justfile
             mise.toml
             mise.lock
-            assets
             lib
             test
             tool
+            assets
             example
-            analysis_options.yaml
             CHANGELOG.md
+            pubspec.yaml
+            analysis_options.yaml
 
       - name: Check content
         timeout-minutes: 1
@@ -288,9 +288,9 @@ jobs:
     permissions:
       contents: read
     env:
-      NOTIFY_DISCORD_WEBHOOKS: ${{ secrets.DISCORD_WEBHOOKS }}
       NOTIFY_TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       NOTIFY_TELEGRAM_TARGETS: ${{ secrets.TELEGRAM_TARGETS }}
+      NOTIFY_DISCORD_WEBHOOKS: ${{ secrets.DISCORD_WEBHOOKS }}
     steps:
       - name: Select configured notification channels
         id: channels
@@ -331,6 +331,6 @@ jobs:
           failure-policy: best-effort
           timeout-ms: "10000"
           max-attempts: "5"
-          discord-webhooks: ${{ env.NOTIFY_DISCORD_WEBHOOKS }}
           telegram-bot-token: ${{ env.NOTIFY_TELEGRAM_BOT_TOKEN }}
           telegram-targets: ${{ env.NOTIFY_TELEGRAM_TARGETS }}
+          discord-webhooks: ${{ env.NOTIFY_DISCORD_WEBHOOKS }}
