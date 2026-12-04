@@ -52,20 +52,12 @@ class _MobilePreviewState extends State<MobilePreview>
   Widget build(BuildContext context) {
     final pickerTheme = CountryPickerTheme.of(context);
     final theme = Theme.of(context);
-    // Keep the dark picker outline visible against the preview underneath it.
-    final backgroundColor = theme.brightness == .dark
-        ? CupertinoColors.tertiarySystemBackground.darkColor
-        : theme.scaffoldBackgroundColor;
     return Scaffold(
-      backgroundColor: backgroundColor,
-      appBar: CommonAppBar(
-        title: MobilePreview.title,
-        backgroundColor: backgroundColor,
-      ),
+      appBar: CommonAppBar(title: MobilePreview.title),
       bottomNavigationBar: Padding(
         padding: .only(bottom: CommonBottomSpacer.heightOf(context)),
         child: ColoredBox(
-          color: backgroundColor,
+          color: theme.scaffoldBackgroundColor,
           child: Column(
             mainAxisSize: .min,
             children: <Widget>[
