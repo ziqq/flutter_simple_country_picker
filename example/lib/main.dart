@@ -64,6 +64,7 @@ class _PreviewState extends State<Preview> with CountryPickerPreviewStateMixin {
           favorites: kFavoritesCountries,
           filter: kFilteredCountries,
           showGroup: true,
+          shouldCloseOnSwipeDown: true,
         ),
 
         DecoratedBox(
@@ -117,6 +118,7 @@ class _PreviewState extends State<Preview> with CountryPickerPreviewStateMixin {
           useCountryFormatting: true,
           onChanged: (phone) => log('Phone changed: $phone'),
           filter: kFilteredCountries,
+          shouldCloseOnSwipeDown: true,
         ),
 
         SizedBox(
@@ -172,6 +174,7 @@ class _PreviewState extends State<Preview> with CountryPickerPreviewStateMixin {
                   isScrollControlled: false,
                   showPhoneCode: true,
                   showGroup: true,
+                  shouldCloseOnSwipeDown: true,
                 ),
                 child: const Text('Show picker (filtered)'),
               ),

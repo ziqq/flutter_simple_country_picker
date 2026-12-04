@@ -52,12 +52,20 @@ class _MobilePreviewState extends State<MobilePreview>
   Widget build(BuildContext context) {
     final pickerTheme = CountryPickerTheme.of(context);
     final theme = Theme.of(context);
+    // Keep the dark picker outline visible against the preview underneath it.
+    final backgroundColor = theme.brightness == .dark
+        ? CupertinoColors.tertiarySystemBackground.darkColor
+        : theme.scaffoldBackgroundColor;
     return Scaffold(
-      appBar: CommonAppBar(title: MobilePreview.title),
+      backgroundColor: backgroundColor,
+      appBar: CommonAppBar(
+        title: MobilePreview.title,
+        backgroundColor: backgroundColor,
+      ),
       bottomNavigationBar: Padding(
         padding: .only(bottom: CommonBottomSpacer.heightOf(context)),
         child: ColoredBox(
-          color: theme.scaffoldBackgroundColor,
+          color: backgroundColor,
           child: Column(
             mainAxisSize: .min,
             children: <Widget>[
@@ -70,7 +78,9 @@ class _MobilePreviewState extends State<MobilePreview>
                   onSelect: onSelect,
                   exclude: ['KN', 'MF'],
                   favorites: ['RU'],
+                  showGroup: true,
                   showPhoneCode: true,
+                  shouldCloseOnSwipeDown: true,
                 ),
                 child: const Text('Show picker'),
               ),
@@ -83,7 +93,9 @@ class _MobilePreviewState extends State<MobilePreview>
                   onSelect: onSelect,
                   isScrollControlled: false,
                   filter: kFilteredCountries,
+                  showGroup: true,
                   showPhoneCode: true,
+                  shouldCloseOnSwipeDown: true,
                 ),
                 child: const Text('Show picker (filtered)'),
               ),
@@ -103,6 +115,7 @@ class _MobilePreviewState extends State<MobilePreview>
                 controller: _countryPhoneController,
                 filter: kFilteredCountries,
                 onCountryChanged: (c) => dev.log('Country changed: $c'),
+                shouldCloseOnSwipeDown: true,
               ),
 
               ValueListenableBuilder<CountryPhoneEditingValue>(

@@ -8,6 +8,7 @@
 - **FIXED**: phone input backgrounds remain visible on light and dark app backgrounds, with text and icons using their inherited themes
 - **FIXED**: phone input painters use the same resolved theme as their controls after hot reload
 - **FIXED**: iOS close and search controls use frosted glass with a lighter rim, a denser header tint, and an opaque fill in high contrast
+- **FIXED**: mobile examples enable list swipe dismissal in both phone inputs and filtered pickers
 
 ## 1.0.0-dev.1
 - **ADDED**: scrolling the country list expands the sheet, which snaps to its initial or full height

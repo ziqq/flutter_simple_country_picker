@@ -203,7 +203,7 @@ showCountryPicker(
 | `autofocus`            | `bool`                  | `false` | Automatically focuses the search field.                                             |
 | `isDismissible`        | `bool`                  | `true`  | Whether the sheet can be dismissed by tapping the barrier.                          |
 | `isScrollControlled`   | `bool`                  | `true`  | Enables the Material route's scroll-controlled layout. `expand: true` also enables it. |
-| `shouldCloseOnSwipeDown`| `bool`                 | `false` | Dismisses the sheet when dragging the country list to its minimum height.             |
+| `shouldCloseOnSwipeDown`| `bool`                 | `false` | Allows a new downward swipe started at the top of the list to dismiss the sheet.    |
 | `showPhoneCode`        | `bool`                  | `false` | Displays the country phone code in the list.                                        |
 | `showWorldWide`        | `bool`                  | `false` | Shows a "World Wide" entry at the top.                                              |
 | `showGroup`            | `bool?`                 | `null`  | Groups countries by their first letter.                                             |
@@ -580,23 +580,25 @@ these are 16 + 16 logical pixels. Alphabet glyphs are centered in the outer
 padding, with a wider hit target for dragging. The header close button has
 `padding` above and beside it and `padding / 2` below the navigation bar.
 
-The Material sheet header can be dragged down to dismiss. Pass `shouldCloseOnSwipeDown: true` to also allow dismissal from the beginning of the country list. The grouped example enables this option. Stock controls take their fill, outline and foreground colors from `CountryPickerTheme`, with the ambient Material theme as a fallback.
+The sheet header can be dragged down to dismiss. All mobile examples enable list swipe dismissal. Set `shouldCloseOnSwipeDown: true` on `showCountryPicker`, `CountryPhoneInput`, or `CountryPhoneInput.extended` to enable it in your app.
 
-To paint your own surfaces behind the search field and the close button (for example a shader-based liquid glass), pass a `surfaceBuilder` to `showCountryPicker`, `CountryPhoneInput` or `CountryPhoneInput.extended`, like `TextField.contextMenuBuilder`. It receives the control content without the background; taps and accessibility stay handled by the picker.
+Pass a `surfaceBuilder` to `showCountryPicker`, `CountryPhoneInput`, or `CountryPhoneInput.extended` to draw the surfaces behind the search field and both close buttons. The builder receives the unpainted `child`. Include it in the returned widget to keep the picker’s actions, text editing, and accessibility.
 
 ```dart
 Widget glassSurface(
   BuildContext context,
   CountryPickerSurface surface,
   Widget child,
-) => GlassWidget(
-  shape: surface.shape,
-  pressed: surface.pressed, // ValueListenable<bool> for press animations
-  child: child,
-);
+) => DecoratedBox(decoration: surface.decoration, child: child);
 
-showCountryPicker(context: context, surfaceBuilder: glassSurface);
+showCountryPicker(
+  context: context,
+  shouldCloseOnSwipeDown: true,
+  surfaceBuilder: glassSurface,
+);
 ```
+
+Use `surface.type` to style search and close controls differently, `surface.shape` to clip your background, and `surface.pressed` to drive press feedback. The example uses the theme’s stock decoration as a static surface. Omit the builder for the stock blur and animations.
 
 
 ## Flags on Windows
