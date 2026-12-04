@@ -143,7 +143,7 @@ class _RenderCountryFlagCache extends RenderProxyBox {
         recordingLayer,
         Offset.zero & size,
         canvas,
-      ).paintChild(effectiveChild, Offset.zero);
+      ).paintChild(effectiveChild, .zero);
     } finally {
       layer.layer = null;
     }
@@ -178,7 +178,7 @@ class _RenderCountryFlagCache extends RenderProxyBox {
       if (image case ImageInfo info) {
         context.canvas.drawImageRect(
           info.image,
-          Rect.fromLTWH(
+          .fromLTWH(
             0,
             0,
             size.width * devicePixelRatio,

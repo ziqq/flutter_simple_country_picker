@@ -1218,6 +1218,7 @@ void main() => group('showCountryPicker -', () {
     testWidgets('flags retain native glyphs without a circular crop', (
       tester,
     ) async {
+      await loadWindowsFlagFont(tester);
       await pumpPicker(tester, filter: const ['RU']);
       final flag = find.text(Country.ru().flagEmoji);
       expect(flag, findsOneWidget);

@@ -49,13 +49,13 @@ class _LinuxPreviewState extends State<LinuxPreview>
       body: Padding(
         padding: CommonPadding.of(context),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: .center,
+          mainAxisAlignment: .center,
           children: [
             const CommonLogo.text(),
             SizedBox(height: pickerTheme.padding * 2),
             ClipRRect(
-              borderRadius: const BorderRadius.all(Radius.circular(10)),
+              borderRadius: const .all(.circular(10)),
               child: CupertinoListSection.insetGrouped(
                 margin: .zero,
                 additionalDividerMargin: 0,
@@ -129,7 +129,7 @@ class CountryInput$Linux extends StatelessWidget {
     final pickerTheme = CountryPickerTheme.of(context);
     final textTheme = Theme.of(context).textTheme;
     return ClipRRect(
-      borderRadius: const BorderRadius.all(Radius.circular(10)),
+      borderRadius: const .all(.circular(10)),
       child: ValueListenableBuilder(
         valueListenable: selected,
         builder: (context, selectedCountry, _) => CupertinoFormRow(
@@ -191,9 +191,8 @@ class _CountryPicker$LinuxState extends State<CountryPicker$Linux> {
   /// Builds country menu items with each flag and dialing code.
   List<CupertinoMenuItem> _itemBuilder(List<Country> countries) {
     final localization = CountryLocalizations.of(context);
-    final textStyle = Theme.of(
-      context,
-    ).textTheme.bodyLarge?.copyWith(fontSize: 14);
+    final textStyle = Theme.of(context).textTheme.bodyLarge
+        ?.copyWith(fontSize: 14);
     return [
       for (final country in countries)
         CupertinoMenuItem(

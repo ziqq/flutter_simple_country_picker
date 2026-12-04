@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0-dev.2
+- **CHANGED**: flat country lists and search results use the same inset section style as grouped lists
+- **CHANGED**: the picker uses Cupertino background pairs. `secondaryBackgroundColor` fills the sheet, `onSecondaryBackgroundColor` fills list sections and floating controls, `onBackgroundColor` fills the compact phone input, and `backgroundColor` fills the extended variant
+- **CHANGED**: the example app is displayed as Country Picker across platforms
+- **FIXED**: country rows use the theme's text line height for layout and measurement
+- **FIXED**: phone input backgrounds remain visible on light and dark app backgrounds, with text and icons using their inherited themes
+- **FIXED**: phone input painters use the same resolved theme as their controls after hot reload
+- **FIXED**: iOS close and search controls use frosted glass with a lighter rim, a denser header tint, and an opaque fill in high contrast
+
 ## 1.0.0-dev.1
 - **ADDED**: scrolling the country list expands the sheet, which snaps to its initial or full height
 - **ADDED**: `surfaceBuilder` to `showCountryPicker`, `CountryPhoneInput` and `CountryPhoneInput.extended`, and `CountryPickerSurface`, to paint custom surfaces (e.g. liquid glass) behind the search field and close button

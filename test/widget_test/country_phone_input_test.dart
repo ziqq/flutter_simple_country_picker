@@ -123,6 +123,8 @@ void _$defaultCountryPhoneInputTest() {
     );
 
     testWidgets('uses the bundled flag font only on Windows', (tester) async {
+      final isWindows = defaultTargetPlatform == TargetPlatform.windows;
+      await loadWindowsFlagFont(tester);
       await tester.pumpWidget(
         createWidgetUnderTest(
           locale: const Locale('en'),
@@ -131,7 +133,6 @@ void _$defaultCountryPhoneInputTest() {
       );
       await tester.pumpAndSettle();
 
-      final isWindows = defaultTargetPlatform == TargetPlatform.windows;
       final flag = tester.widget<RichText>(
         find.descendant(
           of: find.text(Country.ru().flagEmoji),
@@ -267,6 +268,9 @@ void _$defaultCountryPhoneInputTest() {
                     color: Color(0xFF0000FF),
                     fontSize: 16,
                     height: 1.25,
+                    // Keep the synthetic font on whole pixels so digit
+                    // antialiasing is not counted as half-opacity mask pixels.
+                    letterSpacing: 0,
                   ),
                   searchTextStyle: const TextStyle(color: Colors.red),
                 ),

@@ -21,6 +21,7 @@ import 'package:material_ui/material_ui.dart';
 ///     extensions: [
 ///       CountryPickerTheme(
 ///         backgroundColor: Colors.white,
+///         onBackgroundColor: const Color(0xFFF2F2F7),
 ///         accentColor: Colors.blue,
 ///         baseCornerRadius: 16,
 ///         flagSize: 22,
@@ -68,12 +69,12 @@ class CountryPickerTheme extends ThemeExtension<CountryPickerTheme>
     padding ??= kCountryPickerDefaultPadding;
     baseCornerRadius ??= kCountryPickerDefaultBaseCornerRadius;
     sheetCornerRadius ??= kCountryPickerDefaultSheetCornerRadius;
-    return CountryPickerTheme.raw(
+    return .raw(
       accentColor: accentColor,
       backgroundColor: backgroundColor,
-      onBackgroundColor: onBackgroundColor ?? secondaryBackgroundColor,
+      onBackgroundColor: onBackgroundColor,
       secondaryBackgroundColor: secondaryBackgroundColor,
-      onSecondaryBackgroundColor: onSecondaryBackgroundColor ?? backgroundColor,
+      onSecondaryBackgroundColor: onSecondaryBackgroundColor,
       barrierColor: barrierColor,
       dividerColor: dividerColor,
       inputHeight: inputHeight,
@@ -102,10 +103,9 @@ class CountryPickerTheme extends ThemeExtension<CountryPickerTheme>
     required this.textStyle,
     required this.secondaryTextStyle,
     required this.searchTextStyle,
-    double? baseCornerRadius,
+    this.baseCornerRadius = kCountryPickerDefaultBaseCornerRadius,
     this.sheetCornerRadius = kCountryPickerDefaultSheetCornerRadius,
-  }) : baseCornerRadius =
-           baseCornerRadius ?? kCountryPickerDefaultBaseCornerRadius;
+  });
 
   /// Reads the nearest picker theme or creates defaults for [context].
   factory CountryPickerTheme.of(BuildContext context) =>
@@ -125,7 +125,8 @@ class CountryPickerTheme extends ThemeExtension<CountryPickerTheme>
   ]) {
     final pickerTheme = CountryPickerTheme.maybeOf(context);
     final defaults = CountryPickerTheme.defaults(context);
-    final defaultTextStyle = defaults.textStyle ?? const TextStyle();
+    final defaultTextStyle =
+        defaults.textStyle ?? DefaultTextStyle.of(context).style;
     var textStyle = defaultTextStyle
         .merge(pickerTheme?.textStyle)
         .merge(other?.textStyle);
@@ -145,20 +146,30 @@ class CountryPickerTheme extends ThemeExtension<CountryPickerTheme>
           pickerTheme?.accentColor ??
           defaults.accentColor,
       backgroundColor:
-          other?.backgroundColor ??
-          pickerTheme?.backgroundColor ??
+          CupertinoDynamicColor.maybeResolve(
+            other?.backgroundColor ?? pickerTheme?.backgroundColor,
+            context,
+          ) ??
           defaults.backgroundColor,
       onBackgroundColor:
-          other?.onBackgroundColor ??
-          pickerTheme?.onBackgroundColor ??
+          CupertinoDynamicColor.maybeResolve(
+            other?.onBackgroundColor ?? pickerTheme?.onBackgroundColor,
+            context,
+          ) ??
           defaults.onBackgroundColor,
       secondaryBackgroundColor:
-          other?.secondaryBackgroundColor ??
-          pickerTheme?.secondaryBackgroundColor ??
+          CupertinoDynamicColor.maybeResolve(
+            other?.secondaryBackgroundColor ??
+                pickerTheme?.secondaryBackgroundColor,
+            context,
+          ) ??
           defaults.secondaryBackgroundColor,
       onSecondaryBackgroundColor:
-          other?.onSecondaryBackgroundColor ??
-          pickerTheme?.onSecondaryBackgroundColor ??
+          CupertinoDynamicColor.maybeResolve(
+            other?.onSecondaryBackgroundColor ??
+                pickerTheme?.onSecondaryBackgroundColor,
+            context,
+          ) ??
           defaults.onSecondaryBackgroundColor,
       barrierColor:
           other?.barrierColor ??
@@ -195,16 +206,16 @@ class CountryPickerTheme extends ThemeExtension<CountryPickerTheme>
   /// The accent color.
   final Color? accentColor;
 
-  /// The background color.
+  /// The base background beneath ungrouped surfaces such as phone inputs.
   final Color? backgroundColor;
 
-  /// The background color for elements on top of the background.
+  /// The fill of phone inputs on the base [backgroundColor].
   final Color? onBackgroundColor;
 
-  /// The secondary background color.
+  /// The background of the picker sheet, including the space between sections.
   final Color? secondaryBackgroundColor;
 
-  /// The background color for elements on top of the secondary background.
+  /// The fill of list sections and floating controls on [secondaryBackgroundColor].
   final Color? onSecondaryBackgroundColor;
 
   /// The scrim color behind the modal sheet.
@@ -269,17 +280,14 @@ class CountryPickerTheme extends ThemeExtension<CountryPickerTheme>
     TextStyle? textStyle,
     TextStyle? secondaryTextStyle,
     TextStyle? searchTextStyle,
-  }) => CountryPickerTheme.raw(
+  }) => .raw(
     accentColor: accentColor ?? this.accentColor,
     backgroundColor: backgroundColor ?? this.backgroundColor,
-    onBackgroundColor:
-        onBackgroundColor ?? this.onBackgroundColor ?? secondaryBackgroundColor,
+    onBackgroundColor: onBackgroundColor ?? this.onBackgroundColor,
     secondaryBackgroundColor:
         secondaryBackgroundColor ?? this.secondaryBackgroundColor,
     onSecondaryBackgroundColor:
-        onSecondaryBackgroundColor ??
-        this.onSecondaryBackgroundColor ??
-        backgroundColor,
+        onSecondaryBackgroundColor ?? this.onSecondaryBackgroundColor,
     barrierColor: barrierColor ?? this.barrierColor,
     dividerColor: dividerColor ?? this.dividerColor,
     inputHeight: inputHeight ?? this.inputHeight,
@@ -300,45 +308,35 @@ class CountryPickerTheme extends ThemeExtension<CountryPickerTheme>
   ) {
     if (other is! CountryPickerTheme || identical(this, other)) return this;
     return CountryPickerTheme.raw(
-      accentColor: Color.lerp(accentColor, other.accentColor, t),
-      backgroundColor: Color.lerp(backgroundColor, other.backgroundColor, t),
-      onBackgroundColor: Color.lerp(
-        onBackgroundColor,
-        other.onBackgroundColor,
-        t,
-      ),
-      secondaryBackgroundColor: Color.lerp(
+      accentColor: .lerp(accentColor, other.accentColor, t),
+      backgroundColor: .lerp(backgroundColor, other.backgroundColor, t),
+      onBackgroundColor: .lerp(onBackgroundColor, other.onBackgroundColor, t),
+      secondaryBackgroundColor: .lerp(
         secondaryBackgroundColor,
         other.secondaryBackgroundColor,
         t,
       ),
-      onSecondaryBackgroundColor: Color.lerp(
+      onSecondaryBackgroundColor: .lerp(
         onSecondaryBackgroundColor,
         other.onSecondaryBackgroundColor,
         t,
       ),
-      barrierColor: Color.lerp(barrierColor, other.barrierColor, t),
-      dividerColor: Color.lerp(dividerColor, other.dividerColor, t),
-      secondaryTextStyle: TextStyle.lerp(
+      barrierColor: .lerp(barrierColor, other.barrierColor, t),
+      dividerColor: .lerp(dividerColor, other.dividerColor, t),
+      secondaryTextStyle: .lerp(
         secondaryTextStyle,
         other.secondaryTextStyle,
         t,
       ),
-      searchTextStyle: TextStyle.lerp(
-        searchTextStyle,
-        other.searchTextStyle,
-        t,
-      ),
+      searchTextStyle: .lerp(searchTextStyle, other.searchTextStyle, t),
       inputHeight:
           ui.lerpDouble(inputHeight, other.inputHeight, t) ?? inputHeight,
-      textStyle: TextStyle.lerp(textStyle, other.textStyle, t),
+      textStyle: .lerp(textStyle, other.textStyle, t),
       flagSize: ui.lerpDouble(flagSize, other.flagSize, t),
       padding: ui.lerpDouble(padding, other.padding, t) ?? padding,
-      baseCornerRadius: ui.lerpDouble(
-        baseCornerRadius,
-        other.baseCornerRadius,
-        t,
-      ),
+      baseCornerRadius:
+          ui.lerpDouble(baseCornerRadius, other.baseCornerRadius, t) ??
+          baseCornerRadius, // coverage:ignore-line
       // lerpDouble returns null only when both inputs are null.
       sheetCornerRadius:
           ui.lerpDouble(sheetCornerRadius, other.sheetCornerRadius, t) ??
@@ -416,14 +414,14 @@ class CountryPickerTheme extends ThemeExtension<CountryPickerTheme>
         ColorProperty(
           'secondaryBackgroundColor',
           secondaryBackgroundColor,
-          defaultValue: CupertinoColors.secondarySystemBackground,
+          defaultValue: CupertinoColors.systemGroupedBackground,
         ),
       )
       ..add(
         ColorProperty(
           'onSecondaryBackgroundColor',
           onSecondaryBackgroundColor,
-          defaultValue: CupertinoColors.systemBackground,
+          defaultValue: CupertinoColors.secondarySystemGroupedBackground,
         ),
       )
       ..add(
@@ -572,14 +570,13 @@ final class _CountryPickerTheme$Default extends CountryPickerTheme {
          secondaryBackgroundColor:
              secondaryBackgroundColor ??
              CupertinoDynamicColor.resolve(
-               CupertinoColors.secondarySystemBackground,
+               CupertinoColors.systemGroupedBackground,
                context,
              ),
          onSecondaryBackgroundColor:
              onSecondaryBackgroundColor ??
-             backgroundColor ??
              CupertinoDynamicColor.resolve(
-               CupertinoColors.systemBackground,
+               CupertinoColors.secondarySystemGroupedBackground,
                context,
              ),
          backgroundColor:
@@ -590,7 +587,6 @@ final class _CountryPickerTheme$Default extends CountryPickerTheme {
              ),
          onBackgroundColor:
              onBackgroundColor ??
-             secondaryBackgroundColor ??
              CupertinoDynamicColor.resolve(
                CupertinoColors.secondarySystemBackground,
                context,
@@ -612,19 +608,14 @@ final class _CountryPickerTheme$Default extends CountryPickerTheme {
          textStyle:
              textStyle ??
              Theme.of(context).textTheme.bodyLarge?.copyWith(
-               letterSpacing: defaultTargetPlatform == TargetPlatform.iOS
-                   ? -0.41
-                   : 0,
-               fontWeight: FontWeight.normal,
+               letterSpacing: defaultTargetPlatform == .iOS ? -.41 : .5,
+               fontWeight: .normal,
                fontSize: 17,
              ),
          secondaryTextStyle:
              secondaryTextStyle ??
-             Theme.of(context).textTheme.bodyLarge?.copyWith(
-               fontWeight: FontWeight.normal,
-               fontSize: 12,
-               height: 1.2,
-             ),
+             Theme.of(context).textTheme.bodyLarge
+                 ?.copyWith(fontWeight: .normal, fontSize: 12, height: 1.2),
        );
 
   /// A build context used to resolve [CupertinoDynamicColor]

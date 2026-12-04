@@ -86,13 +86,8 @@ abstract base class CountryState {
   Country? getCountryByCode(String countryCode) => _table[countryCode];
 
   @override
-  int get hashCode => Object.hash(
-    type,
-    error,
-    showGroup,
-    stackTrace,
-    Object.hashAll(countries),
-  );
+  int get hashCode =>
+      Object.hash(type, error, showGroup, stackTrace, .hashAll(countries));
 
   @override
   bool operator ==(Object other) =>
@@ -171,7 +166,7 @@ final class CountryController extends ValueNotifier<CountryState> {
     bool? showGroup,
   }) : search = TextEditingController(),
        super(
-         CountryState.idle(
+         .idle(
            countries: countries ?? <Country>[],
            showGroup: showGroup ?? false,
          ),
@@ -352,7 +347,7 @@ final class CountryController extends ValueNotifier<CountryState> {
       if (!identical(load, _countriesLoad) || isDisposed) return result;
       _cache = List<Country>.unmodifiable(result);
       _setState(
-        CountryState.idle(
+        .idle(
           countries: _resolveFilteredCountries(),
           showGroup: state.showGroup,
         ),
@@ -369,10 +364,7 @@ final class CountryController extends ValueNotifier<CountryState> {
   /// Publishes the results for the current search query.
   Future<void> _onSearch() => _handle(() async {
     _setState(
-      CountryState.idle(
-        countries: _resolveFilteredCountries(),
-        showGroup: state.showGroup,
-      ),
+      .idle(countries: _resolveFilteredCountries(), showGroup: state.showGroup),
     );
   });
 
@@ -419,15 +411,12 @@ final class CountryController extends ValueNotifier<CountryState> {
   Future<T?> _handle<T>(Future<T?> Function() handler) async {
     try {
       _setState(
-        CountryState.loading(
-          countries: state.countries,
-          showGroup: state.showGroup,
-        ),
+        .loading(countries: state.countries, showGroup: state.showGroup),
       );
       return await handler();
     } on Object catch (e, s) {
       _setState(
-        CountryState.error(
+        .error(
           countries: value.countries,
           showGroup: state.showGroup,
           error: e,

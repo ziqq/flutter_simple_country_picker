@@ -57,10 +57,10 @@ showCountryPicker(
 
 ## Getting Started
 
-Install the `1.0.0-dev.1` prerelease to try the updated picker:
+Install the `1.0.0-dev.2` prerelease to try the updated picker:
 
 ```sh
-flutter pub add flutter_simple_country_picker:1.0.0-dev.1 material_ui
+flutter pub add flutter_simple_country_picker:1.0.0-dev.2 material_ui
 ```
 
 Add `cupertino_ui` as a direct dependency when your application imports its
@@ -525,9 +525,9 @@ MaterialApp(
     extensions: [
       CountryPickerTheme(
         backgroundColor: Colors.white,
-        onBackgroundColor: Colors.black87,
-        secondaryBackgroundColor: Colors.grey.shade100,
-        onSecondaryBackgroundColor: Colors.black54,
+        onBackgroundColor: const Color(0xFFF2F2F7),
+        secondaryBackgroundColor: const Color(0xFFF2F2F7),
+        onSecondaryBackgroundColor: Colors.white,
         accentColor: Colors.blue,
         barrierColor: Colors.black54,
         dividerColor: Colors.grey.shade300,
@@ -546,7 +546,13 @@ MaterialApp(
 
 #### Country picker appearance
 
-The package uses one interface: compact native emoji flags beside localized country names, English subtitles and trailing phone codes. Enable `showGroup: true` for scrolling letter headers and alphabet navigation. In light mode, white rounded groups have equal horizontal theme padding on the secondary background; dark mode keeps a continuous dark list. A transparent, compact `CupertinoNavigationBar` floats above the list, with progressive blur and a soft shade tail adapted from `tetradka_app`'s `UIScrollEdgeEffect`. Renderers without shader-filter support retain the shade. A floating search field and round glass close button sit above the keyboard; another close button appears beside the title. A checkmark marks the selected row.
+The palette pairs each background with the fill of the surfaces above it.
+`backgroundColor` fills the extended phone input and `onBackgroundColor` fills
+the compact variant. The sheet uses `secondaryBackgroundColor`; its list sections
+and floating controls use `onSecondaryBackgroundColor`. Text styles default to
+`ThemeData.textTheme`, and icons inherit `IconTheme`.
+
+The package uses one interface: compact native emoji flags beside localized country names, English subtitles and trailing phone codes. Enable `showGroup: true` for scrolling letter headers and alphabet navigation. Rounded sections have equal horizontal theme padding in both themes. They default to white in light mode and dark gray in dark mode. A transparent, compact `CupertinoNavigationBar` floats above the list, with progressive blur and a soft shade tail adapted from `tetradka_app`'s `UIScrollEdgeEffect`. Renderers without shader-filter support retain the shade. A floating search field and round glass close button sit above the keyboard; another close button appears beside the title. A checkmark marks the selected row.
 
 `CountryPickerStyle` and `CountryPickerTheme.style` have been removed. Remove `style:` from existing theme configuration; the new interface is always used.
 

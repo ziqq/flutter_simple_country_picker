@@ -313,7 +313,7 @@ class _ScrollEdgeShadeLayer extends PictureLayer {
   _ScrollEdgeShadeLayer(super.canvasBounds);
 
   _RenderScrollEdgeShade? renderObject;
-  Offset paintOffset = Offset.zero;
+  Offset paintOffset = .zero;
   (Size, Offset, _ScrollEdgeShade, double)? _snapshot;
 
   @override
@@ -407,7 +407,7 @@ class _ScrollEdgeShadeLayer extends PictureLayer {
                 bottom > top ? end : start + const Offset(0, 1),
                 <Color>[
                   for (final value in profile)
-                    Color.from(
+                    .from(
                       alpha: .013 * (1 - opacity) * value,
                       red: 0,
                       green: 0,
@@ -557,7 +557,7 @@ final class _ScrollEdgeShaders extends ChangeNotifier {
     final loadedContributions = <ui.FragmentShader>[];
     try {
       final recorder = ui.PictureRecorder();
-      Canvas(recorder).drawColor(Colors.transparent, BlendMode.src);
+      Canvas(recorder).drawColor(Colors.transparent, .src);
       final picture = recorder.endRecording();
       final ui.Image image;
       try {
@@ -730,10 +730,10 @@ class _ScrollEdgeBackdropFilter extends SingleChildRenderObjectWidget {
           ? shaders.rawBackdropKey
           : shaders.backdropKey
       ..blendMode = component == 0 || component == 5
-          ? BlendMode.src
+          ? .src
           : component == 4
-          ? BlendMode.dstOver
-          : BlendMode.plus
+          ? .dstOver
+          : .plus
       ..filterConfig = filterConfig;
   }
 }
@@ -751,10 +751,10 @@ class _RenderScrollEdgeBackdropFilter extends RenderBackdropFilter {
             ? _shaders.rawBackdropKey
             : _shaders.backdropKey,
         blendMode: component == 0 || component == 5
-            ? BlendMode.src
+            ? .src
             : component == 4
-            ? BlendMode.dstOver
-            : BlendMode.plus,
+            ? .dstOver
+            : .plus,
       );
 
   _ScrollEdgeShaders _shaders;
@@ -1040,19 +1040,14 @@ class _ScrollEdgeBackdropLayer extends BackdropFilterLayer {
             var bottom = gaussianBottom.ceil();
             if (bottom.isOdd != fullHeight.toInt().isOdd) bottom++;
             if (bottom > 0 && bottom < fullHeight) {
-              _gaussianCrop = Rect.fromLTRB(
-                0,
-                0,
-                target.size.width,
-                bottom / 3,
-              );
+              _gaussianCrop = .fromLTRB(0, 0, target.size.width, bottom / 3);
             }
           }
         }
         blendMode = _gaussianFirst
-            ? BlendMode.src
+            ? .src
             : singlePass
-            ? BlendMode.srcOver
+            ? .srcOver
             : target.blendMode;
         filter = configuration.resolve(
           filterContext,
@@ -1074,7 +1069,7 @@ class _ScrollEdgeBackdropLayer extends BackdropFilterLayer {
             final originalBlend = blendMode;
             final wasRestoringBackdrop = _restoresBackdrop;
             try {
-              blendMode = BlendMode.srcOver;
+              blendMode = .srcOver;
               _restoresBackdrop = true;
               super.addToScene(builder);
             } finally {
@@ -1094,7 +1089,7 @@ class _ScrollEdgeBackdropLayer extends BackdropFilterLayer {
 
 /// Gives the Gaussian contributions a smaller current-frame input without cropping the shade or alpha restoration.
 class _ScrollEdgeGaussianLayer extends BackdropFilterLayer {
-  _ScrollEdgeGaussianLayer() : super(blendMode: BlendMode.plus);
+  _ScrollEdgeGaussianLayer() : super(blendMode: .plus);
 
   List<_ScrollEdgeBackdropLayer>? parts;
   BackdropKey? gaussianKey;
@@ -1284,7 +1279,7 @@ class _ScrollEdgeFilter implements ImageFilterConfig {
         .findAncestorRenderObjectOfType<RenderClipRSuperellipse>()) {
       RenderClipRSuperellipse clip
           when clip.clipBehavior == Clip.antiAliasWithSaveLayer =>
-        clip.localToGlobal(Offset.zero).dy,
+        clip.localToGlobal(.zero).dy,
       _ => 0.0,
     };
     double physicalY(double y) =>

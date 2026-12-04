@@ -1,6 +1,6 @@
 {
-    "name": "example",
-    "short_name": "example",
+    "name": "Country Picker",
+    "short_name": "Country Picker",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#051522",

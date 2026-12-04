@@ -67,7 +67,7 @@ final class CountryPhoneResolution {
     phoneCode,
     nationalNumber,
     status,
-    Object.hashAll(countryCodes),
+    .hashAll(countryCodes),
   );
 
   @override
@@ -200,10 +200,10 @@ final class CountryPhoneEditingValue {
         phone: '',
         phoneCode: '',
         nationalNumber: '',
-        status: CountryPhoneResolutionStatus.unresolved,
+        status: .unresolved,
         countryCodes: <String>[],
       ),
-      valueStatus = const CountryPhoneValueStatus.empty();
+      valueStatus = const .empty();
 
   const CountryPhoneEditingValue._({
     required this.text,
@@ -293,8 +293,7 @@ final class CountryPhoneEditingValue {
 final class CountryPhoneController
     extends ValueNotifier<CountryPhoneEditingValue> {
   /// Creates an empty [CountryPhoneController].
-  CountryPhoneController.empty()
-    : super(const CountryPhoneEditingValue.empty());
+  CountryPhoneController.empty() : super(const .empty());
 
   /// Creates a [CountryPhoneController] with the given [phone].
   CountryPhoneController.apply(String phone)
@@ -393,10 +392,7 @@ final class CountryPhoneController
 
   /// Derives the length status when no selected-country length is available.
   static CountryPhoneValueStatus _defaultValueStatus(String value) =>
-      _updatedValueStatus(
-        text: value,
-        previous: const CountryPhoneValueStatus.empty(),
-      );
+      _updatedValueStatus(text: value, previous: const .empty());
 
   /// Refreshes the resolution from the text and preserves the supplied status.
   static CountryPhoneEditingValue _normalizeValue(
@@ -497,7 +493,7 @@ final class CountryPhoneController
     phone: phone,
     phoneCode: phoneCode,
     nationalNumber: nationalNumber,
-    status: CountryPhoneResolutionStatus.unresolved,
+    status: .unresolved,
     countryCodes: const <String>[],
   );
 

@@ -59,12 +59,12 @@ class _MobilePreviewState extends State<MobilePreview>
         child: ColoredBox(
           color: theme.scaffoldBackgroundColor,
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: .min,
             children: <Widget>[
               CupertinoButton(
                 key: const ValueKey<String>('full_picker_button'),
                 padding: .symmetric(horizontal: pickerTheme.padding),
-                sizeStyle: CupertinoButtonSize.medium,
+                sizeStyle: .medium,
                 onPressed: () => showCountryPicker(
                   context: context,
                   onSelect: onSelect,
@@ -77,7 +77,7 @@ class _MobilePreviewState extends State<MobilePreview>
               CupertinoButton(
                 key: const ValueKey<String>('filtered_picker_button'),
                 padding: .symmetric(horizontal: pickerTheme.padding),
-                sizeStyle: CupertinoButtonSize.medium,
+                sizeStyle: .medium,
                 onPressed: () => showCountryPicker(
                   context: context,
                   onSelect: onSelect,
@@ -95,7 +95,7 @@ class _MobilePreviewState extends State<MobilePreview>
         child: Padding(
           padding: CommonPadding.of(context),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: .center,
             spacing: pickerTheme.padding,
             children: <Widget>[
               CountryPhoneInput(
@@ -128,14 +128,14 @@ class _MobilePreviewState extends State<MobilePreview>
                         CupertinoColors.secondarySystemBackground,
                         context,
                       ),
-                      borderRadius: BorderRadius.all(
-                        Radius.circular(pickerTheme.baseCornerRadius),
+                      borderRadius: .all(
+                        .circular(pickerTheme.baseCornerRadius),
                       ),
                     ),
                     child: Padding(
                       padding: .all(pickerTheme.padding),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: .start,
                         spacing: 6,
                         children: <Widget>[
                           Text(
@@ -171,9 +171,7 @@ class _MobilePreviewState extends State<MobilePreview>
                     CupertinoColors.secondarySystemBackground,
                     context,
                   ),
-                  borderRadius: BorderRadius.all(
-                    Radius.circular(pickerTheme.baseCornerRadius),
-                  ),
+                  borderRadius: .all(.circular(pickerTheme.baseCornerRadius)),
                 ),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
@@ -187,7 +185,7 @@ class _MobilePreviewState extends State<MobilePreview>
                         hintText: ExampleLocalization.of(context).passwordLable,
                         hintStyle: theme.textTheme.bodyLarge,
 
-                        border: InputBorder.none,
+                        border: .none,
                         contentPadding: .symmetric(
                           horizontal: pickerTheme.padding,
                         ),

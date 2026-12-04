@@ -58,8 +58,8 @@ class _MacOSPreviewState extends State<MacOSPreview>
     final localization = ExampleLocalization.of(context);
     final pickerTheme = CountryPickerTheme.of(context);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: .center,
+      mainAxisAlignment: .center,
       children: [
         const CommonLogo.text(),
         SizedBox(height: pickerTheme.padding * 2),
@@ -101,9 +101,8 @@ class _MacOSPreviewState extends State<MacOSPreview>
             onPressed: onSubmit,
             child: Text(
               localization.nextLable,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: CupertinoColors.white),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: CupertinoColors.white),
             ),
           ),
         ),
@@ -125,7 +124,7 @@ class _MacOSPreviewState extends State<MacOSPreview>
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
+            padding: const .symmetric(vertical: 12),
             child: CupertinoSlidingSegmentedControl<bool>(
               groupValue: _showCard,
               children: const {false: Text('Grouped'), true: Text('Card')},
@@ -143,7 +142,7 @@ class _MacOSPreviewState extends State<MacOSPreview>
                   child: Center(
                     child: _showCard
                         ? Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 24),
+                            padding: const .symmetric(vertical: 24),
                             child: _CardPhoneForm(
                               onSubmit: (phone) => onSubmit(phone: phone),
                             ),
@@ -171,7 +170,7 @@ class _CardPhoneForm extends StatefulWidget {
 }
 
 class _CardPhoneFormState extends State<_CardPhoneForm> {
-  final _selected = ValueNotifier<Country>(Country.ru());
+  final _selected = ValueNotifier<Country>(.ru());
   final _controller = TextEditingController();
   late final _formatter = CountryInputFormatter.forCountry(
     country: _selected.value,
@@ -194,7 +193,7 @@ class _CardPhoneFormState extends State<_CardPhoneForm> {
     if (country == _selected.value) return;
     _formatter.updateCountry(
       country,
-      newValue: TextEditingValue.empty,
+      newValue: .empty,
       shouldTryStripLeadingPrefix: true,
     );
     _controller.clear();
@@ -243,7 +242,7 @@ class _CardPhoneFormState extends State<_CardPhoneForm> {
                     ),
             ),
             child: Padding(
-              padding: const EdgeInsets.all(28),
+              padding: const .all(28),
               child: Column(
                 crossAxisAlignment: .stretch,
                 children: [
@@ -290,7 +289,7 @@ class _CardPhoneFormState extends State<_CardPhoneForm> {
                       foregroundColor: CupertinoColors.white,
                       borderRadius: const .all(.circular(24)),
                       minimumSize: const Size(0, 48),
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: const .symmetric(horizontal: 16),
                       onPressed: _formatter.valueStatus.isComplete
                           ? () => widget.onSubmit(
                               '+${_selected.value.phoneCode}'
@@ -491,9 +490,7 @@ class _CountryPicker$MacOSState extends State<CountryPicker$MacOS> {
         context,
       );
       return CallbackShortcuts(
-        bindings: {
-          const SingleActivator(LogicalKeyboardKey.escape): controller.close,
-        },
+        bindings: {const SingleActivator(.escape): controller.close},
         child: SizedBox(
           height: widget.rowHeight,
           child: Row(
@@ -514,7 +511,7 @@ class _CountryPicker$MacOSState extends State<CountryPicker$MacOS> {
                       size: 18,
                     ),
                   ),
-                  textInputAction: TextInputAction.search,
+                  textInputAction: .search,
                   autocorrect: false,
                   onSubmitted: (text) {
                     final result = _matchingCountries(
@@ -527,7 +524,7 @@ class _CountryPicker$MacOSState extends State<CountryPicker$MacOS> {
                 ),
               ),
               CupertinoButton(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const .symmetric(horizontal: 12),
                 onPressed: controller.close,
                 child: Icon(
                   CupertinoIcons.chevron_up,
@@ -558,9 +555,7 @@ class _CountryPicker$MacOSState extends State<CountryPicker$MacOS> {
               maxHeight: math.min(_kCountryMenuMaxHeight, availableHeight),
             ),
             child: ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                bottom: Radius.circular(12),
-              ),
+              borderRadius: const .vertical(bottom: .circular(12)),
               child: ColoredBox(
                 color: _cardFieldColor(context),
                 child: _searchResults(countries, localization),
@@ -585,7 +580,7 @@ class _CountryPicker$MacOSState extends State<CountryPicker$MacOS> {
       ).toList(growable: false);
       if (matches.isEmpty) {
         return const Padding(
-          padding: EdgeInsets.all(16),
+          padding: .all(16),
           child: Text('No countries found'),
         );
       }
@@ -620,7 +615,7 @@ class _CountryPicker$MacOSState extends State<CountryPicker$MacOS> {
                 child: Text(
                   '+${country.phoneCode}',
                   style: codeStyle,
-                  textAlign: TextAlign.end,
+                  textAlign: .end,
                   maxLines: 1,
                 ),
               ),

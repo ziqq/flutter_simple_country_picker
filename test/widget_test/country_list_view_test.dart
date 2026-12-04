@@ -122,13 +122,17 @@ void main() => group('CountryListView -', () {
           of: country('RU'),
           matching: find.byType(ClipRSuperellipse),
         );
-        expect(surface, dark ? findsNothing : findsOneWidget);
-        if (!dark) {
-          final body = tester.getRect(find.byType(CustomScrollView));
-          final card = tester.getRect(surface);
-          expect(card.left - body.left, 16);
-          expect(body.right - card.right, 16);
-        }
+        expect(surface, findsOneWidget);
+        final body = tester.getRect(find.byType(CustomScrollView));
+        final card = tester.getRect(surface);
+        expect(card.left - body.left, 16);
+        expect(body.right - card.right, 16);
+        final clip = tester.widget<ClipRSuperellipse>(surface);
+        expect(clip.child, isA<ColoredBox>());
+        final fill = tester.widget<ColoredBox>(
+          find.descendant(of: surface, matching: find.byType(ColoredBox)).first,
+        );
+        expect(fill.color.toARGB32(), dark ? 0xFF1C1C1E : 0xFFFFFFFF);
         final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).last);
         expect(scaffold.extendBodyBehindAppBar, isTrue);
       },
@@ -149,7 +153,7 @@ void main() => group('CountryListView -', () {
       expect(viewport.right - tester.getTopRight(find.text('+7')).dx, 32);
       expect(
         tester.getTopLeft(find.byType(Divider).first).dx,
-        viewport.left + (dark ? 0 : 16),
+        viewport.left + 16,
       );
     }, variant: TargetPlatformVariant.only(.android));
 

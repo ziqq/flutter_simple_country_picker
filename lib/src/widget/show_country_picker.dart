@@ -18,7 +18,6 @@ import 'package:material_ui/material_ui.dart'
         Radius,
         showModalBottomSheet,
         ShapeDecoration,
-        Theme,
         RoundedSuperellipseBorder,
         DecoratedBox,
         Colors;
@@ -65,9 +64,9 @@ void showCountryPicker({
   List<String>? filter,
   bool? showGroup,
   bool? showSearch,
+  bool autofocus = false,
   bool showPhoneCode = false,
   bool showWorldWide = false,
-  bool autofocus = false,
 
   // Sheet presentation.
   double? initialChildSize,
@@ -76,9 +75,9 @@ void showCountryPicker({
   bool isDismissible = true,
   bool isScrollControlled = true,
   bool shouldCloseOnSwipeDown = false,
+  bool useHapticFeedback = true,
   bool useRootNavigator = true,
   bool useSafeArea = true,
-  bool? useHapticFeedback,
   CountryPickerSurfaceBuilder? surfaceBuilder,
 }) {
   final effectiveMinChildSize =
@@ -87,7 +86,6 @@ void showCountryPicker({
       (expand ? (shouldCloseOnSwipeDown ? .99 : 1.0) : .65);
 
   final pickerTheme = CountryPickerTheme.resolve(context);
-  final hapticFeedbackEnabled = useHapticFeedback ?? true;
 
   Widget buildSheet(BuildContext context) => CountryPickerSheet(
     initialSize: initialChildSize ?? (expand ? 1.0 : .65),
@@ -97,13 +95,9 @@ void showCountryPicker({
       Navigator.of(context, rootNavigator: useRootNavigator).pop<void>();
     },
     builder: (context, controller) {
-      final theme = Theme.of(context);
       final pickerTheme = CountryPickerTheme.resolve(context);
       final radius = Radius.circular(pickerTheme.sheetCornerRadius);
       final borderRadius = BorderRadius.only(topLeft: radius, topRight: radius);
-      final color = theme.brightness == .light
-          ? pickerTheme.secondaryBackgroundColor
-          : pickerTheme.backgroundColor;
       final content = CountryListView(
         exclude: exclude,
         favorites: favorites,
@@ -117,7 +111,7 @@ void showCountryPicker({
         showWorldWide: showWorldWide,
         scrollController: controller,
         surfaceBuilder: surfaceBuilder,
-        useHapticFeedback: hapticFeedbackEnabled,
+        useHapticFeedback: useHapticFeedback,
         useRootNavigator: useRootNavigator,
       );
       // The full-width scroll edge paints into the corners too. Clip the whole
@@ -125,12 +119,12 @@ void showCountryPicker({
       return ClipRSuperellipse(
         // Keep backdrop filters inside the sheet's alpha outline. A plain
         // antialiased clip lets their input restore a rectangular corner.
-        clipBehavior: Clip.antiAliasWithSaveLayer,
+        clipBehavior: .antiAliasWithSaveLayer,
         borderRadius: borderRadius,
         child: DecoratedBox(
           decoration: ShapeDecoration(
             shape: RoundedSuperellipseBorder(borderRadius: borderRadius),
-            color: color,
+            color: pickerTheme.secondaryBackgroundColor,
           ),
           child: content,
         ),
@@ -138,8 +132,7 @@ void showCountryPicker({
     },
   );
 
-  if (hapticFeedbackEnabled) HapticFeedback.heavyImpact().ignore();
-
+  if (useHapticFeedback) HapticFeedback.heavyImpact().ignore();
   showModalBottomSheet<void>(
     context: context,
     backgroundColor: Colors.transparent,

@@ -88,11 +88,14 @@ check: check-dependencies
     set -euo pipefail
     mise exec -- dart pub publish --dry-run
     mise exec -- dart pub global activate pana
+    flutter_sdk=$(mise where flutter)
     # Fetch large asset blobs only if Pana needs them.
     GIT_CONFIG_COUNT=2 \
         GIT_CONFIG_KEY_0=remote.origin.promisor GIT_CONFIG_VALUE_0=true \
         GIT_CONFIG_KEY_1=remote.origin.partialclonefilter GIT_CONFIG_VALUE_1=blob:none \
-        mise exec -- dart pub global run pana --json --no-warning > log.pana.json
+        mise exec -- dart pub global run pana \
+            --dart-sdk "$flutter_sdk/bin/cache/dart-sdk" \
+            --flutter-sdk "$flutter_sdk" --json --no-warning > log.pana.json
 
 # Run package unit and widget tests with LCOV coverage.
 test-unit *args:

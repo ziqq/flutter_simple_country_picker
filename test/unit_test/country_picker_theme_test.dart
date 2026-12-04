@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() => group('CountryPickerTheme -', () {
-  testWidgets('resolves divider and badge colors from a partial theme', (
+  testWidgets('resolves Cupertino background pairs from a partial theme', (
     tester,
   ) async {
     for (final brightness in Brightness.values) {
@@ -33,6 +33,20 @@ void main() => group('CountryPickerTheme -', () {
                 );
                 expect(
                   resolved.secondaryBackgroundColor,
+                  CupertinoDynamicColor.resolve(
+                    CupertinoColors.systemGroupedBackground,
+                    context,
+                  ),
+                );
+                expect(
+                  resolved.onSecondaryBackgroundColor,
+                  CupertinoDynamicColor.resolve(
+                    CupertinoColors.secondarySystemGroupedBackground,
+                    context,
+                  ),
+                );
+                expect(
+                  resolved.onBackgroundColor,
                   CupertinoDynamicColor.resolve(
                     CupertinoColors.secondarySystemBackground,
                     context,
@@ -85,14 +99,16 @@ void main() => group('CountryPickerTheme -', () {
     expect(theme.copyWith(), theme);
   });
 
-  test('copyWith inherits newly supplied background colors when unset', () {
+  test('copyWith keeps the two background pairs independent', () {
     final theme = CountryPickerTheme().copyWith(
       secondaryBackgroundColor: Colors.red,
       backgroundColor: Colors.blue,
     );
 
-    expect(theme.onBackgroundColor, Colors.red);
-    expect(theme.onSecondaryBackgroundColor, Colors.blue);
+    expect(theme.backgroundColor, Colors.blue);
+    expect(theme.secondaryBackgroundColor, Colors.red);
+    expect(theme.onBackgroundColor, isNull);
+    expect(theme.onSecondaryBackgroundColor, isNull);
   });
 
   test('constructs with default values', () {

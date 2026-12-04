@@ -92,13 +92,13 @@ sealed class Pubspec {
   static const PubspecVersion version = (
     /// Non-canonical string representation of the version as provided
     /// in the pubspec.yaml file.
-    representation: r'1.0.0-dev.1',
+    representation: r'1.0.0-dev.2',
 
     /// Returns a 'canonicalized' representation
     /// of the application version.
     /// This represents the version string in accordance with
     /// Semantic Versioning (SemVer) standards.
-    canonical: r'1.0.0-dev.1',
+    canonical: r'1.0.0-dev.2',
 
     /// MAJOR version when you make incompatible API changes.
     /// The major version number: 1 in "1.2.3".
@@ -114,7 +114,7 @@ sealed class Pubspec {
     patch: 0,
 
     /// The pre-release identifier: "foo" in "1.2.3-foo".
-    preRelease: <String>[r'dev', r'1'],
+    preRelease: <String>[r'dev', r'2'],
 
     /// The build identifier: "foo" in "1.2.3+foo".
     build: <String>[],
@@ -432,6 +432,7 @@ sealed class Pubspec {
     'build_runner': r'^2.4.15',
     'crypto': r'^3.0.5',
     'xml': r'^6.6.1',
+    'pub_semver': r'^2.1.4',
     'mockito': r'^5.4.5',
     'l': r'^5.0.1',
   };

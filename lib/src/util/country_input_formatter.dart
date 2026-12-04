@@ -64,7 +64,7 @@ class CountryInputFormatter implements TextInputFormatter {
   CountryInputFormatter({
     String? mask,
     Map<String, RegExp>? filter,
-    this._type = CountryInputCompletionType.lazy,
+    this._type = .lazy,
     String? initialText,
     String? phoneCode,
     String? example,
@@ -84,7 +84,7 @@ class CountryInputFormatter implements TextInputFormatter {
           ? null
           : TextEditingValue(
               text: initialText,
-              selection: TextSelection.collapsed(offset: initialText.length),
+              selection: .collapsed(offset: initialText.length),
             ),
     );
   }
@@ -126,10 +126,10 @@ class CountryInputFormatter implements TextInputFormatter {
         shouldTryStripPhoneCode: shouldTryStripPhoneCode,
         shouldTryStripLeadingPrefix: shouldTryStripLeadingPrefix,
         newValue: initialText == null
-            ? TextEditingValue.empty
+            ? .empty
             : TextEditingValue(
                 text: initialText,
-                selection: TextSelection.collapsed(offset: initialText.length),
+                selection: .collapsed(offset: initialText.length),
               ),
       );
     return formatter;
@@ -294,12 +294,12 @@ class CountryInputFormatter implements TextInputFormatter {
       final unmaskedText = getUnmaskedText();
       targetValue = TextEditingValue(
         text: unmaskedText,
-        selection: TextSelection.collapsed(offset: unmaskedText.length),
+        selection: .collapsed(offset: unmaskedText.length),
       );
     }
 
     clear();
-    return formatEditUpdate(TextEditingValue.empty, targetValue);
+    return formatEditUpdate(.empty, targetValue);
   }
 
   /// Changes the selected country while preserving explicit manual constructors.
@@ -313,20 +313,20 @@ class CountryInputFormatter implements TextInputFormatter {
         newValue ??
         TextEditingValue(
           text: getUnmaskedText(),
-          selection: TextSelection.collapsed(offset: getUnmaskedText().length),
+          selection: .collapsed(offset: getUnmaskedText().length),
         );
     updateMask(
       mask: country.mask,
       phoneCode: country.phoneCode,
       example: country.example,
-      newValue: TextEditingValue.empty,
+      newValue: .empty,
       shouldTryStripPhoneCode: shouldTryStripPhoneCode,
       shouldTryStripLeadingPrefix: shouldTryStripLeadingPrefix,
     );
     final resolver = CountryPhoneFormatResolver(country);
     _formatResolver = resolver;
     _maskHint = resolver.formatWithHint('').hint;
-    return formatEditUpdate(TextEditingValue.empty, value);
+    return formatEditUpdate(.empty, value);
   }
 
   /// Clear the masked text.
@@ -419,10 +419,10 @@ class CountryInputFormatter implements TextInputFormatter {
         : text;
 
     return formatter.formatEditUpdate(
-      TextEditingValue.empty,
+      .empty,
       TextEditingValue(
         text: preparedText,
-        selection: TextSelection.collapsed(offset: preparedText.length),
+        selection: .collapsed(offset: preparedText.length),
       ),
     );
   }
@@ -488,11 +488,11 @@ class CountryInputFormatter implements TextInputFormatter {
 
         return TextEditingValue(
           text: flat,
-          selection: TextSelection.collapsed(
+          selection: .collapsed(
             offset: flatCaretDigits.clamp(0, flat.length),
             affinity: normalizedValue.selection.affinity,
           ),
-          composing: TextRange.empty,
+          composing: .empty,
         );
       }
 
@@ -755,10 +755,8 @@ class CountryInputFormatter implements TextInputFormatter {
 
         return TextEditingValue(
           text: flat,
-          selection: TextSelection.collapsed(
-            offset: caret.clamp(0, flat.length),
-          ),
-          composing: TextRange.empty,
+          selection: .collapsed(offset: caret.clamp(0, flat.length)),
+          composing: .empty,
         );
       }
 
@@ -785,7 +783,7 @@ class CountryInputFormatter implements TextInputFormatter {
 
   CountryInputFormatter _copy({String? initialText}) {
     if (_formatResolver case CountryPhoneFormatResolver resolver) {
-      return CountryInputFormatter.forCountry(
+      return .forCountry(
         country: resolver.country,
         initialText: initialText,
         shouldTryStripPhoneCode: _shouldTryStripPhoneCode,
@@ -836,11 +834,11 @@ class CountryInputFormatter implements TextInputFormatter {
 
     return TextEditingValue(
       text: normalized,
-      selection: TextSelection.collapsed(
+      selection: .collapsed(
         offset: normalized.length,
         affinity: newValue.selection.affinity,
       ),
-      composing: TextRange.empty,
+      composing: .empty,
     );
   }
 
@@ -948,10 +946,10 @@ class CountryInputFormatter implements TextInputFormatter {
 
     // Run formatter as if user typed from empty (stable for restore).
     final base = formatEditUpdate(
-      TextEditingValue.empty,
+      .empty,
       TextEditingValue(
         text: flatDigits,
-        selection: TextSelection.collapsed(
+        selection: .collapsed(
           offset: flatCaretDigits.clamp(0, flatDigits.length),
         ),
       ),
@@ -963,11 +961,11 @@ class CountryInputFormatter implements TextInputFormatter {
     ).clamp(0, base.text.length);
 
     return base.copyWith(
-      selection: TextSelection.collapsed(
+      selection: .collapsed(
         offset: correctedOffset,
         affinity: selectionMeta.selection.affinity,
       ),
-      composing: TextRange.empty,
+      composing: .empty,
     );
   }
 

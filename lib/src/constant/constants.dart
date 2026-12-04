@@ -37,7 +37,7 @@ const double kCountryPickerControlTextHeight = 1.3;
 @internal
 const double kCountryPickerControlHeight = 44.0;
 
-/// Line-height multiplier shared by country names and their row measurement.
+/// Estimated line-height multiplier for choosing the large-text row layout.
 @internal
 const double kCountryPickerRowTextHeight = 1.2;
 

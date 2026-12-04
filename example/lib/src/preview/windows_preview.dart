@@ -136,7 +136,7 @@ class CountryInput$Web extends StatelessWidget {
         decoration: InputDecoration(
           labelStyle: secondaryTextStyle?.copyWith(
             fontSize: 16,
-            fontWeight: FontWeight.normal,
+            fontWeight: .normal,
           ),
           border: defaultBorder,
           enabledBorder: defaultBorder,
@@ -248,7 +248,7 @@ class _CountryPicker$DesktopState extends State<CountryPicker$Web> {
             inputDecorationTheme: InputDecorationTheme(
               labelStyle: secondaryTextStyle?.copyWith(
                 fontSize: 16,
-                fontWeight: FontWeight.normal,
+                fontWeight: .normal,
               ),
               border: defaultBorder,
               enabledBorder: defaultBorder,
@@ -261,15 +261,15 @@ class _CountryPicker$DesktopState extends State<CountryPicker$Web> {
             ),
             menuHeight: MediaQuery.of(context).size.height * 0.4,
             menuStyle: MenuStyle(
-              backgroundColor: WidgetStateProperty.resolveWith<Color?>(
+              backgroundColor: .resolveWith<Color?>(
                 (_) => Theme.of(context).brightness == Brightness.dark
                     ? const Color(0xFF212121)
                     : null,
               ),
-              elevation: WidgetStateProperty.resolveWith<double?>((_) => 6),
-              shape: WidgetStateProperty.resolveWith<OutlinedBorder?>(
+              elevation: .resolveWith<double?>((_) => 6),
+              shape: .resolveWith<OutlinedBorder?>(
                 (_) => const RoundedRectangleBorder(
-                  borderRadius: .vertical(bottom: Radius.circular(10)),
+                  borderRadius: .vertical(bottom: .circular(10)),
                 ),
               ),
             ),

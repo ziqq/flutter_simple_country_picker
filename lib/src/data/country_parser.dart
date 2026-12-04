@@ -95,16 +95,15 @@ abstract final class CountryParser {
 
   /// Identifies one dialing entry even when several share a calling code.
   static Country _getFromPhoneCode(String phoneCode, String e164Key) =>
-      Country.fromJson(
+      .fromJson(
         countries.singleWhere(
           (j) => j['e164_cc'] == phoneCode && j['e164_key'] == e164Key,
         ),
       );
 
   /// Resolves an exact lookup against the stored ISO code.
-  static Country _getFromCode(String countryCode) => Country.fromJson(
-    countries.singleWhere((j) => j['iso2_cc'] == countryCode),
-  );
+  static Country _getFromCode(String countryCode) =>
+      .fromJson(countries.singleWhere((j) => j['iso2_cc'] == countryCode));
 
   /// Resolves [name] in [locale] before checking the fallback locales.
   static String _anyLocalizedNameToCode(

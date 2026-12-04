@@ -30,7 +30,7 @@ class CommonLogo extends StatelessWidget {
         'assets/icons/icon-1024x1024.jpg',
         width: size,
         height: size,
-        fit: BoxFit.cover,
+        fit: .cover,
       ),
     );
     final spacer = SizedBox(height: pickerTheme.padding);
@@ -42,7 +42,7 @@ class CommonLogo extends StatelessWidget {
               Text(
                 localization.title,
                 style: theme.textTheme.headlineSmall,
-                textAlign: TextAlign.center,
+                textAlign: .center,
               ),
               spacer,
               Text(
@@ -53,7 +53,7 @@ class CommonLogo extends StatelessWidget {
                     context,
                   ),
                 ),
-                textAlign: TextAlign.center,
+                textAlign: .center,
               ),
             ],
           )

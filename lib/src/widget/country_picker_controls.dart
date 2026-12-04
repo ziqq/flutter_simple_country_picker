@@ -54,24 +54,41 @@ class _CountryPickerCloseButton extends StatelessWidget {
     final pickerTheme = CountryPickerTheme.resolve(context);
     final highContrast = MediaQuery.highContrastOf(context);
     final dark = theme.brightness == Brightness.dark;
-    final foreground = pickerTheme.textStyle?.color;
-    final fill = pickerTheme.secondaryBackgroundColor;
-    final borderColor = highContrast && foreground != null
-        ? foreground
-        : pickerTheme.dividerColor;
+    final foreground = IconTheme.of(context).color;
     final isAndroid = defaultTargetPlatform == TargetPlatform.android;
+    final isIOS = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+    final toolbarStyle = isIOS && isHeader;
+    final sheetColor = pickerTheme.secondaryBackgroundColor;
+    final surface = pickerTheme.onSecondaryBackgroundColor;
+    // Match the denser toolbar glass while keeping both colors picker-themed.
+    final fill = switch ((surface, sheetColor)) {
+      (final Color surface, final Color sheetColor)
+          when toolbarStyle && dark && !highContrast =>
+        Color.alphaBlend(
+          surface.withValues(alpha: .5, colorSpace: sheetColor.colorSpace),
+          sheetColor,
+        ),
+      _ => surface,
+    };
+    final borderColor = switch (foreground) {
+      final Color color when highContrast => color,
+      _ when isIOS && !highContrast => Colors.white.withValues(
+        alpha: dark ? (toolbarStyle ? .06 : .1) : .62,
+      ),
+      _ => pickerTheme.dividerColor,
+    };
     final ShapeDecoration? interactionDecoration;
-    if (pickerTheme.backgroundColor case final Color background
+    if (pickerTheme.secondaryBackgroundColor case final Color background
         when isHeader && isAndroid && !highContrast && foreground != null) {
       interactionDecoration = ShapeDecoration(
-        color: Color.alphaBlend(
+        color: .alphaBlend(
           foreground.withValues(alpha: dark ? .18 : .05),
           background,
         ),
         shape: shape.copyWith(
           side: BorderSide(
             width: 2,
-            color: Color.alphaBlend(
+            color: .alphaBlend(
               foreground.withValues(alpha: dark ? .09 : 0),
               background,
             ),
@@ -86,18 +103,22 @@ class _CountryPickerCloseButton extends StatelessWidget {
       child: _Surface(
         builder: surfaceBuilder,
         pressAlignment: pressAlignment,
-        type: CountryPickerSurfaceType.closeButton,
+        type: .closeButton,
         interactionDecoration: interactionDecoration,
         shape: shape,
         decoration: ShapeDecoration(
-          color: highContrast ? fill : fill?.withValues(alpha: .65),
+          color: fill?.withValues(
+            alpha: highContrast ? 1 : (toolbarStyle ? .96 : .65),
+          ),
           shape: borderColor == null
               ? shape
               : shape.copyWith(
                   side: BorderSide(
-                    width: isAndroid
-                        ? 1 / MediaQuery.devicePixelRatioOf(context)
-                        : 1,
+                    width: switch (defaultTargetPlatform) {
+                      .android => 1 / MediaQuery.devicePixelRatioOf(context),
+                      .iOS when isIOS && !dark && !highContrast => .75,
+                      _ => 1,
+                    },
                     color: borderColor,
                   ),
                 ),
@@ -106,15 +127,17 @@ class _CountryPickerCloseButton extends StatelessWidget {
               : [
                   BoxShadow(
                     blurRadius: 6,
-                    spreadRadius: 1,
+                    spreadRadius: isIOS ? 0 : 1,
                     offset: const Offset(0, 1),
-                    color: foreground.withValues(alpha: .05),
+                    color: isIOS
+                        ? const Color(0x12000000)
+                        : foreground.withValues(alpha: .05),
                   ),
                 ],
         ),
         onPressed: onClose,
         semanticsLabel: CountryLocalizations.of(context).cancelButton,
-        child: Center(child: Icon(CupertinoIcons.xmark, color: foreground)),
+        child: const Center(child: Icon(CupertinoIcons.xmark)),
       ),
     );
   }
@@ -221,10 +244,14 @@ class _GlassFakeState extends State<_GlassFake>
     final androidClose =
         !search && defaultTargetPlatform == TargetPlatform.android;
     final restingDecoration = widget.surface.decoration;
+    final padding = CountryPickerTheme.resolve(context).padding;
     final filter = ui.ImageFilter.blur(
       sigmaX: _kGlassBlurSigma,
       sigmaY: _kGlassBlurSigma,
-      tileMode: search ? TileMode.clamp : TileMode.mirror,
+      tileMode:
+          search && (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS)
+          ? .clamp
+          : .mirror,
     );
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -235,9 +262,7 @@ class _GlassFakeState extends State<_GlassFake>
           // The dock gap bounds growth so neighboring surfaces keep their space.
           final growth = math.min(
             size.shortestSide * .17,
-            CountryPickerTheme.resolve(context).padding /
-                _kSearchGapDivisor *
-                2,
+            padding / _kSearchGapDivisor * 2,
           );
           scaleDelta = growth / size.longestSide;
         } else {
@@ -263,54 +288,47 @@ class _GlassFakeState extends State<_GlassFake>
                       restingDecoration,
                 _ => restingDecoration,
               };
-              final Widget surface;
-              if (search) {
-                surface = ClipPath(
-                  clipper: ShapeBorderClipper(shape: widget.surface.shape),
-                  child: BackdropFilter(
-                    filter: filter,
-                    child: DecoratedBox(decoration: decoration, child: content),
-                  ),
-                );
-              } else {
-                final shape = switch (decoration.shape) {
-                  OutlinedBorder shape => shape,
-                  _ => const CircleBorder(),
-                };
-                surface = DecoratedBox(
+              final shape = decoration.shape;
+              final fillShape = switch (shape) {
+                OutlinedBorder border => border.copyWith(side: .none),
+                _ => shape,
+              };
+              final glass = BackdropFilter(
+                enabled: !highContrast,
+                filter: filter,
+                child: DecoratedBox(
                   decoration: ShapeDecoration(
-                    shape: shape.copyWith(side: BorderSide.none),
-                    shadows: decoration.shadows,
+                    shape: fillShape,
+                    color: decoration.color,
                   ),
-                  child: DecoratedBox(
-                    decoration: ShapeDecoration(shape: shape),
-                    position: DecorationPosition.foreground,
-                    child: ClipPath(
-                      clipper: ShapeBorderClipper(shape: shape),
-                      child: RepaintBoundary(
-                        child: BackdropFilter(
-                          enabled: !highContrast,
-                          filter: filter,
-                          child: DecoratedBox(
-                            decoration: ShapeDecoration(
-                              shape: shape.copyWith(side: BorderSide.none),
-                              color: decoration.color,
-                            ),
-                            child: content,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              }
+                  child: content,
+                ),
+              );
+              // Keep the rim above the clipped blur and the shadow outside it.
+              final outlinedSurface = DecoratedBox(
+                position: .foreground,
+                decoration: ShapeDecoration(shape: shape),
+                child: ClipPath(
+                  clipper: ShapeBorderClipper(shape: shape),
+                  child: search ? glass : RepaintBoundary(child: glass),
+                ),
+              );
+              final shadows = decoration.shadows;
               return Transform.scale(
                 alignment: widget.pressAlignment,
                 // Keep Android feedback inside the control's resting outline.
                 scale: androidClose
                     ? 1 - .04 * progress
                     : 1 + scaleDelta * progress,
-                child: surface,
+                child: shadows == null
+                    ? outlinedSurface
+                    : DecoratedBox(
+                        decoration: ShapeDecoration(
+                          shape: fillShape,
+                          shadows: shadows,
+                        ),
+                        child: outlinedSurface,
+                      ),
               );
             },
           ),
@@ -342,7 +360,7 @@ class CountryPickerHeader extends StatelessWidget {
   final VoidCallback onClose;
 
   /// Surface color shared with the list underneath the header.
-  final Color backgroundColor;
+  final Color? backgroundColor;
 
   /// Size of the leading control from the platform touch-target convention.
   final double minimumControlHeight;
@@ -381,18 +399,18 @@ class CountryPickerHeader extends StatelessWidget {
     );
 
     return Stack(
-      fit: StackFit.passthrough,
-      clipBehavior: Clip.none,
+      fit: .passthrough,
+      clipBehavior: .none,
       children: <Widget>[
-        if (!useMaterialAppBar)
+        if (backgroundColor case final Color color when !useMaterialAppBar)
           Positioned.fill(
             child: CountryPickerScrollEdgeEffect(
-              color: backgroundColor,
+              color: color,
               extent: pickerTheme.padding * 2,
             ),
           ),
         GestureDetector(
-          behavior: HitTestBehavior.opaque,
+          behavior: .opaque,
           excludeFromSemantics: true,
           onTap: onScrollToTop,
           child: useMaterialAppBar
@@ -407,7 +425,7 @@ class CountryPickerHeader extends StatelessWidget {
                   elevation: 0,
                   scrolledUnderElevation: 0,
                   title: Padding(
-                    padding: EdgeInsets.only(top: padding.top - padding.bottom),
+                    padding: .only(top: padding.top - padding.bottom),
                     child: title,
                   ),
                 )
@@ -416,26 +434,24 @@ class CountryPickerHeader extends StatelessWidget {
                   child: CupertinoNavigationBar(
                     bottom: defaultTargetPlatform == TargetPlatform.android
                         ? const PreferredSize(
-                            preferredSize: Size.fromHeight(4),
+                            preferredSize: .fromHeight(4),
                             child: SizedBox(height: 4),
                           )
                         : null,
-                    backgroundColor: backgroundColor.withValues(alpha: 0),
+                    backgroundColor: Colors.transparent,
                     border: null,
                     automaticBackgroundVisibility: false,
                     enableBackgroundFilterBlur: false,
                     automaticallyImplyLeading: false,
                     automaticallyImplyMiddle: false,
                     transitionBetweenRoutes: false,
-                    padding: EdgeInsetsDirectional.symmetric(
-                      horizontal: pickerTheme.padding,
-                    ),
+                    padding: .symmetric(horizontal: pickerTheme.padding),
                     // The control paints above the toolbar's background clip.
                     leading: const SizedBox.square(
                       dimension: kCountryPickerControlHeight,
                     ),
                     middle: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
+                      behavior: .opaque,
                       excludeFromSemantics: true,
                       onTap: onScrollToTop,
                       child: title,
@@ -509,20 +525,32 @@ class CountryPickerSearchDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final pickerTheme = CountryPickerTheme.resolve(context);
+    final highContrast = MediaQuery.highContrastOf(context);
+    final isIOS = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
     final searchStyle = pickerTheme.searchTextStyle;
     final placeholder = CountryLocalizations.of(context).searchPlaceholder;
     final gap = pickerTheme.padding / _kSearchGapDivisor;
     const shape = StadiumBorder();
-    final dividerColor = pickerTheme.dividerColor;
+    final iconColor = IconTheme.of(context).color;
+    final borderColor = switch (iconColor) {
+      final Color color when highContrast => color,
+      _ when isIOS && !highContrast => Colors.white.withValues(
+        alpha: theme.brightness == .dark ? .1 : .35,
+      ),
+      _ => pickerTheme.dividerColor,
+    };
     final decoration = ShapeDecoration(
-      color: pickerTheme.secondaryBackgroundColor?.withValues(alpha: .8),
-      shape: dividerColor == null
+      color: pickerTheme.onSecondaryBackgroundColor?.withValues(
+        alpha: highContrast ? 1 : (isIOS ? .65 : .8),
+      ),
+      shape: borderColor == null
           ? shape
           : shape.copyWith(
               side: BorderSide(
-                color: dividerColor,
-                width: 1 / MediaQuery.devicePixelRatioOf(context),
+                color: borderColor,
+                width: isIOS ? 1 : 1 / MediaQuery.devicePixelRatioOf(context),
               ),
             ),
     );
@@ -563,9 +591,7 @@ class CountryPickerSearchDock extends StatelessWidget {
                   ),
                   suffixInsets: EdgeInsetsDirectional.only(end: gap),
                   decoration: const BoxDecoration(),
-                  itemColor:
-                      pickerTheme.textStyle?.color ??
-                      CupertinoColors.secondaryLabel,
+                  itemColor: iconColor ?? CupertinoColors.secondaryLabel,
                   itemSize: 22,
                 ),
               ),

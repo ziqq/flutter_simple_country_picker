@@ -28,8 +28,8 @@ delegate list because the country picker opens a Material bottom sheet.
 The picker now has one interface. Remove `CountryPickerStyle` and the `style:`
 argument from `CountryPickerTheme`. Groups have scrolling letter headers;
 the alphabet index and floating search remain available through `showGroup`
-and `showSearch`. Light mode uses inset white groups and dark mode uses a
-continuous dark list. Flags retain their native, uncropped glyphs.
+and `showSearch`. Inset groups default to white in light mode and dark gray in
+dark mode. Flags retain their native, uncropped glyphs.
 
 Use `baseCornerRadius` for input fields and `sheetCornerRadius` for picker sheets.
 Remove the old `radius` argument and replace `indent` with `padding` if you
@@ -40,6 +40,12 @@ CountryPickerTheme(baseCornerRadius: 12, sheetCornerRadius: 38);
 ```
 
 An explicit `sheetCornerRadius: 0` permits square sheet corners.
+
+Use `onBackgroundColor` for the compact phone input and `backgroundColor` for
+the extended variant. Set `secondaryBackgroundColor` for the sheet and
+`onSecondaryBackgroundColor` for its list sections and floating controls. Move
+a custom sheet fill from `backgroundColor` to `secondaryBackgroundColor`. Text
+inherits `ThemeData.textTheme` and icons inherit `IconTheme`.
 
 Remove `adaptive` from `showCountryPicker`. It now uses the Material modal on
 all platforms. Pickers open at full available height by default. Use

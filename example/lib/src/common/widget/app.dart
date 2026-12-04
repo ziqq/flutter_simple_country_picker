@@ -52,10 +52,10 @@ class _AppState extends State<App> {
   final ValueNotifier<Locale> locale = ValueNotifier(const Locale('en'));
 
   /// The current theme mode, initially inherited from the platform.
-  final ValueNotifier<ThemeMode> themeMode = ValueNotifier(ThemeMode.system);
+  final ValueNotifier<ThemeMode> themeMode = ValueNotifier(.system);
 
   /// Rebuilds the Material app when its locale or theme changes.
-  late final Listenable _listenable = Listenable.merge([themeMode, locale]);
+  late final Listenable _listenable = .merge([themeMode, locale]);
 
   @override
   void initState() {
@@ -81,7 +81,7 @@ class _AppState extends State<App> {
     listenable: _listenable,
     builder: (context, _) => MaterialApp(
       key: ValueKey(locale.value),
-      title: 'Country picker example',
+      title: 'Country Picker',
       debugShowCheckedModeBanner: false,
       darkTheme: AppThemeData.dark(),
       theme: AppThemeData.light(),
@@ -91,7 +91,7 @@ class _AppState extends State<App> {
       supportedLocales: ExampleLocalization.supportedLocales,
       builder: (context, _) => MediaQuery(
         key: _builderKey,
-        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+        data: MediaQuery.of(context).copyWith(textScaler: .noScaling),
         child: ExampleNavigator(
           key: const ValueKey<String>('home'),
           pages: <ExamplePage>[HomePage<Object?>(child: widget.home)],
@@ -107,7 +107,7 @@ class AppThemeModeSwitcherButton extends StatelessWidget {
   const AppThemeModeSwitcherButton({super.key});
 
   ThemeMode _themeModeFromBrightness(Brightness brightness) =>
-      brightness == Brightness.light ? ThemeMode.dark : ThemeMode.light;
+      brightness == Brightness.light ? .dark : .light;
 
   @override
   Widget build(BuildContext context) {
@@ -160,7 +160,7 @@ class AppLocaleSwitcherButton extends StatelessWidget {
             CupertinoColors.secondarySystemFill,
             context,
           ),
-          minimumSize: Size.zero,
+          minimumSize: .zero,
           padding: EdgeInsets.zero,
           onPressed: () {
             HapticFeedback.heavyImpact().ignore();
@@ -168,7 +168,7 @@ class AppLocaleSwitcherButton extends StatelessWidget {
           },
           child: Text(
             languageCode.toUpperCase(),
-            style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            style: textTheme.bodyMedium?.copyWith(fontWeight: .w600),
           ),
         ),
       ),

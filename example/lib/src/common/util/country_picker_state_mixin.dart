@@ -55,9 +55,7 @@ mixin CountryPickerPreviewStateMixin<T extends StatefulWidget> on State<T> {
     );
     controller.text = formater.maskText(nationalNumber);
     formater.formatEditUpdate(oldValue, controller.value);
-    controller.selection = TextSelection.collapsed(
-      offset: controller.text.length,
-    );
+    controller.selection = .collapsed(offset: controller.text.length);
   }
 
   @override
@@ -98,9 +96,8 @@ mixin CountryPickerPreviewStateMixin<T extends StatefulWidget> on State<T> {
           ),
           content: Text(
             'PHONE: ${phone ?? countryPhoneController.text}',
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: CupertinoColors.white),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: CupertinoColors.white),
           ),
         ),
       );

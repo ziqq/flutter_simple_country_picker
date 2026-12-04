@@ -20,16 +20,16 @@ MaterialColor _$getMaterialColor(Color color) {
   final blue = color.b.toInt();
 
   final shades = <int, Color>{
-    50: Color.fromRGBO(red, green, blue, .1),
-    100: Color.fromRGBO(red, green, blue, .2),
-    200: Color.fromRGBO(red, green, blue, .3),
-    300: Color.fromRGBO(red, green, blue, .4),
-    400: Color.fromRGBO(red, green, blue, .5),
-    500: Color.fromRGBO(red, green, blue, .6),
-    600: Color.fromRGBO(red, green, blue, .7),
-    700: Color.fromRGBO(red, green, blue, .8),
-    800: Color.fromRGBO(red, green, blue, .9),
-    900: Color.fromRGBO(red, green, blue, 1),
+    50: .fromRGBO(red, green, blue, .1),
+    100: .fromRGBO(red, green, blue, .2),
+    200: .fromRGBO(red, green, blue, .3),
+    300: .fromRGBO(red, green, blue, .4),
+    400: .fromRGBO(red, green, blue, .5),
+    500: .fromRGBO(red, green, blue, .6),
+    600: .fromRGBO(red, green, blue, .7),
+    700: .fromRGBO(red, green, blue, .8),
+    800: .fromRGBO(red, green, blue, .9),
+    900: .fromRGBO(red, green, blue, 1),
   };
 
   return MaterialColor(color.toARGB32(), shades);
@@ -41,11 +41,11 @@ const _primaryColor = Color(0xFF4a5cec);
 final _lightColorScheme = ColorScheme.fromSwatch(
   primarySwatch: _$getMaterialColor(_primaryColor),
   accentColor: _$getMaterialColor(const Color(0xFF16b5e4)),
-  brightness: Brightness.light,
+  brightness: .light,
 );
 
 /// App light theme.
-final ThemeData _appLightTheme = ThemeData.light().copyWith(
+final ThemeData _appLightTheme = .light().copyWith(
   cupertinoOverrideTheme: const CupertinoThemeData(
     primaryColor: CupertinoColors.black,
     primaryContrastingColor: CupertinoColors.white,
@@ -59,25 +59,19 @@ final ThemeData _appLightTheme = ThemeData.light().copyWith(
   buttonTheme: const ButtonThemeData(
     height: 56,
     buttonColor: Color(0xFF4a5cec),
-    textTheme: ButtonTextTheme.primary,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(10)),
-    ),
+    textTheme: .primary,
+    shape: RoundedRectangleBorder(borderRadius: .all(.circular(10))),
   ),
   elevatedButtonTheme: ElevatedButtonThemeData(
     style: ButtonStyle(
-      elevation: WidgetStateProperty.all<double>(0),
-      backgroundColor: WidgetStateProperty.all<Color>(_primaryColor),
-      foregroundColor: WidgetStateProperty.all<Color>(Colors.white),
-      shape: WidgetStateProperty.all<OutlinedBorder>(
+      elevation: .all<double>(0),
+      backgroundColor: .all<Color>(_primaryColor),
+      foregroundColor: .all<Color>(Colors.white),
+      shape: .all<OutlinedBorder>(
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
-      textStyle: WidgetStateProperty.all<TextStyle>(
-        const TextStyle(
-          fontSize: 17,
-          color: Colors.white,
-          fontWeight: FontWeight.normal,
-        ),
+      textStyle: .all<TextStyle>(
+        const TextStyle(fontSize: 17, color: Colors.white, fontWeight: .normal),
       ),
     ),
   ),
@@ -86,11 +80,11 @@ final ThemeData _appLightTheme = ThemeData.light().copyWith(
 final _darkColorScheme = ColorScheme.fromSwatch(
   primarySwatch: _$getMaterialColor(_primaryColor),
   accentColor: _$getMaterialColor(const Color(0xFF16b5e4)),
-  brightness: Brightness.dark,
+  brightness: .dark,
 );
 
 /// App dark theme.
-final ThemeData _appDarkTheme = ThemeData.dark().copyWith(
+final ThemeData _appDarkTheme = .dark().copyWith(
   cupertinoOverrideTheme: const CupertinoThemeData(
     primaryColor: CupertinoColors.white,
     primaryContrastingColor: CupertinoColors.black,
@@ -104,25 +98,19 @@ final ThemeData _appDarkTheme = ThemeData.dark().copyWith(
   buttonTheme: const ButtonThemeData(
     height: 56,
     buttonColor: Color(0xFF4a5cec),
-    textTheme: ButtonTextTheme.primary,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(10)),
-    ),
+    textTheme: .primary,
+    shape: RoundedRectangleBorder(borderRadius: .all(.circular(10))),
   ),
   elevatedButtonTheme: ElevatedButtonThemeData(
     style: ButtonStyle(
-      elevation: WidgetStateProperty.all<double>(0),
-      backgroundColor: WidgetStateProperty.all<Color>(_primaryColor),
-      foregroundColor: WidgetStateProperty.all<Color>(Colors.white),
-      shape: WidgetStateProperty.all<OutlinedBorder>(
+      elevation: .all<double>(0),
+      backgroundColor: .all<Color>(_primaryColor),
+      foregroundColor: .all<Color>(Colors.white),
+      shape: .all<OutlinedBorder>(
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
-      textStyle: WidgetStateProperty.all<TextStyle>(
-        const TextStyle(
-          fontSize: 17,
-          color: Colors.white,
-          fontWeight: FontWeight.normal,
-        ),
+      textStyle: .all<TextStyle>(
+        const TextStyle(fontSize: 17, color: Colors.white, fontWeight: .normal),
       ),
     ),
   ),

@@ -397,7 +397,7 @@ final class _DartLiteralParser {
       final hex = _text.substring(start, _i);
       _i++;
       final codePoint = int.parse(hex, radix: 16);
-      return String.fromCharCode(codePoint);
+      return .fromCharCode(codePoint);
     }
 
     if (_i + 4 > _text.length) {
@@ -406,7 +406,7 @@ final class _DartLiteralParser {
     final hex = _text.substring(_i, _i + 4);
     _i += 4;
     final value = int.parse(hex, radix: 16);
-    return String.fromCharCode(value);
+    return .fromCharCode(value);
   }
 
   String _parseHexEscape() {
@@ -416,7 +416,7 @@ final class _DartLiteralParser {
     final hex = _text.substring(_i, _i + 2);
     _i += 2;
     final value = int.parse(hex, radix: 16);
-    return String.fromCharCode(value);
+    return .fromCharCode(value);
   }
 
   num _parseNumber() {

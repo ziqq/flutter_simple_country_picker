@@ -57,7 +57,7 @@ Future<void> main(List<String> arguments) async {
   if (digest != _metadataSha256) {
     throw FormatException('Pinned XML checksum mismatch: $digest');
   }
-  final generated = _generate(XmlDocument.parse(utf8.decode(metadata)));
+  final generated = _generate(.parse(utf8.decode(metadata)));
   final temporary = await Directory.systemTemp.createTemp(
     'country-phone-rules-',
   );
@@ -65,11 +65,11 @@ Future<void> main(List<String> arguments) async {
   try {
     final formatted = File('${temporary.path}/country_phone_rules.g.dart');
     await formatted.writeAsString(generated.source);
-    // Use a fixed formatter language version even if the package constraint changes.
+    // Match the package's minimum Dart version when formatting outside the package.
     final process = await Process.run(Platform.resolvedExecutable, <String>[
       'format',
       '--language-version',
-      '3.10',
+      '3.14',
       '--line-length',
       '80',
       formatted.path,
@@ -184,7 +184,7 @@ final class _Options {
 Future<List<int>> _fetchMetadata() async {
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 60);
   try {
-    final request = await client.getUrl(Uri.parse(_metadataUrl));
+    final request = await client.getUrl(.parse(_metadataUrl));
     final response = await request.close().timeout(const Duration(seconds: 60));
     if (response.statusCode != HttpStatus.ok) {
       throw HttpException('Metadata download returned ${response.statusCode}');

@@ -243,8 +243,8 @@ abstract class CountryLocalizations {
     Locale('ur'),
     Locale('uz'),
     Locale('vi'),
-    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
-    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+    .fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
+    .fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 }
 

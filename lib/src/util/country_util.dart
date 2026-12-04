@@ -57,7 +57,7 @@ abstract final class CountryUtil {
     final folded = _foldedLetters.runes.toList(growable: false);
     final table = <int, String>{};
     for (var i = 0; i < accented.length; i++) {
-      table[accented[i]] = String.fromCharCode(folded[i]);
+      table[accented[i]] = .fromCharCode(folded[i]);
     }
     for (final MapEntry(:key, :value) in _foldedLigatures.entries) {
       table[key.runes.single] = value;

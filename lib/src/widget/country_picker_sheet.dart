@@ -49,11 +49,9 @@ class CountryPickerSheet extends StatefulWidget {
   /// Gives the header its own drag recognizer when only it can dismiss.
   static Widget headerDragOf(BuildContext context, Widget header) {
     final state = context.findAncestorStateOfType<_CountryPickerSheetState>();
-    if (state == null || state.widget.shouldCloseOnSwipeDown) {
-      return header;
-    }
+    if (state == null || state.widget.shouldCloseOnSwipeDown) return header;
     return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+      behavior: .opaque,
       onVerticalDragStart: (_) => state._offset.stop(),
       onVerticalDragUpdate: (details) => state.pull(details.primaryDelta ?? 0),
       onVerticalDragEnd: (details) =>
@@ -71,7 +69,7 @@ class CountryPickerSheet extends StatefulWidget {
 class _CountryPickerSheetState extends State<CountryPickerSheet>
     with TickerProviderStateMixin {
   /// Translates the sheet during a pull that starts at the top.
-  late final AnimationController _offset = AnimationController.unbounded(
+  late final AnimationController _offset = .unbounded(
     duration: const Duration(milliseconds: 250),
     vsync: this,
   );
@@ -135,7 +133,7 @@ class _CountryPickerSheetState extends State<CountryPickerSheet>
     builder: (context, constraints) {
       _availableHeight = constraints.maxHeight;
       return AnimatedBuilder(
-        animation: Listenable.merge(<Listenable>[_offset, _size]),
+        animation: .merge(<Listenable>[_offset, _size]),
         child: GestureDetector(
           onVerticalDragStart: widget.shouldCloseOnSwipeDown
               ? (_) => _offset.stop()
@@ -189,9 +187,9 @@ class _SheetScrollController extends ScrollController {
 /// Locks dismissal eligibility at drag start and keeps ballistic scrolling local.
 class _SheetScrollPosition extends ScrollPositionWithSingleContext {
   _SheetScrollPosition({
-    required this.owner,
-    required super.physics,
     required super.context,
+    required super.physics,
+    required this.owner,
     super.oldPosition,
   });
 
