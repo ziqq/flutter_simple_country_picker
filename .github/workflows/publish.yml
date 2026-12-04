@@ -54,15 +54,23 @@ jobs:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            echo "GitHub Release $GITHUB_REF_NAME already exists."
-            exit 0
-          fi
-
           version=$(awk '$1 == "version:" { print $2; exit }' pubspec.yaml)
           if [[ -z "$version" || "$GITHUB_REF_NAME" != "v$version" ]]; then
             echo "::error::Release tag $GITHUB_REF_NAME does not match pubspec version $version."
             exit 1
+          fi
+
+          release_version=${version%%+*}
+          case "${release_version#*-}" in
+            dev|dev.*)
+              echo "Development version $version is published to pub.dev only."
+              exit 0
+              ;;
+          esac
+
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "GitHub Release $GITHUB_REF_NAME already exists."
+            exit 0
           fi
 
           notes="$RUNNER_TEMP/release-notes.md"
@@ -80,7 +88,7 @@ jobs:
           printf '\n[Published package on pub.dev](https://pub.dev/packages/flutter_simple_country_picker/versions/%s)\n' "$version" >> "$notes"
 
           release_flags=()
-          if [[ "${version%%+*}" == *-* ]]; then
+          if [[ "$release_version" == *-* ]]; then
             release_flags+=(--prerelease)
           fi
 
