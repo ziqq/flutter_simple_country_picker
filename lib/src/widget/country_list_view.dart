@@ -242,9 +242,9 @@ class _CountriesListViewState extends State<CountryListView>
                   keyboardDismissBehavior: .onDrag,
                   controller: _scrollController,
                   slivers: <Widget>[
-                    // Keep initial rows below the header while allowing scroll-under.
+                    // Complete the gap below the close button in scrollable content.
                     SliverPadding(
-                      padding: .only(top: headerExtent),
+                      padding: .only(top: headerExtent + padding / 2),
                       sliver: _CountriesList(
                         backgroundColor: backgroundColor,
                         controller: _controller,
@@ -846,13 +846,13 @@ class _CountryListTile extends StatelessWidget {
                     ),
                   ),
                 ),
-              if (selected) ...<Widget>[
-                const Icon(
+              if (selected)
+                Icon(
                   CupertinoIcons.checkmark_alt,
+                  color: pickerTheme.accentColor,
                   size: 18,
-                  key: ValueKey<String>('country_picker_selected_badge'),
+                  key: const ValueKey<String>('country_picker_selected_badge'),
                 ),
-              ],
             ],
           ),
         ),

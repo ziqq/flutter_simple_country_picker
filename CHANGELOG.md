@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- **FIXED**: the selected country checkmark uses the picker accent color
+- **FIXED**: use the full theme padding between the header close button and the first list content
+
 ## 1.0.0-dev.2
 - **CHANGED**: flat country lists and search results use the same inset section style as grouped lists
 - **CHANGED**: the picker uses Cupertino background pairs. `secondaryBackgroundColor` fills the sheet, `onSecondaryBackgroundColor` fills list sections and floating controls, `onBackgroundColor` fills the compact phone input, and `backgroundColor` fills the extended variant

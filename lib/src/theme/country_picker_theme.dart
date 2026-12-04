@@ -203,7 +203,7 @@ class CountryPickerTheme extends ThemeExtension<CountryPickerTheme>
     );
   }
 
-  /// The accent color.
+  /// The color of the alphabet index and the selected country checkmark.
   final Color? accentColor;
 
   /// The base background beneath ungrouped surfaces such as phone inputs.
