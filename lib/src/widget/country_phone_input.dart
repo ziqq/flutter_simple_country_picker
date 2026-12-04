@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/rendering.dart'
     show
         PaintingContext,
@@ -13,8 +12,12 @@ import 'package:flutter/rendering.dart'
 import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:flutter/services.dart' show TextInputFormatter;
 import 'package:flutter_simple_country_picker/flutter_simple_country_picker.dart';
+import 'package:flutter_simple_country_picker/src/constant/constants.dart';
 import 'package:flutter_simple_country_picker/src/constant/country_phone_rules.g.dart';
+import 'package:flutter_simple_country_picker/src/util/country_flag_font_util.dart';
 import 'package:flutter_simple_country_picker/src/util/country_util.dart';
+import 'package:flutter_simple_country_picker/src/util/util.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart';
 
 /// {@template country_phone_input}
@@ -40,30 +43,25 @@ class CountryPhoneInput extends StatefulWidget {
 
     // Picker presentation.
     this.enableOpenPicker = true,
-    this.expand = false,
+    this.expand = true,
     this.isScrollControlled = true,
     this.shouldCloseOnSwipeDown = false,
     this.initialChildSize,
     this.minChildSize,
+    this.surfaceBuilder,
     bool? useHapticFeedback,
 
     // Country list.
-    this.filter,
     this.exclude,
     this.favorites,
+    this.filter,
     this.showGroup,
     this.showSearch,
     this.showPhoneCode = false,
     this.showWorldWide = false,
 
-    // Deprecated options.
-    this.useAutofocus = false,
-    @Deprecated('Use useHapticFeedback instead. Will be removed in 1.0.0.')
-    bool useHaptickFeedback = true,
-
     super.key,
-  }) : useHaptickFeedback = useHapticFeedback ?? useHaptickFeedback,
-       useHapticFeedback = useHapticFeedback ?? useHaptickFeedback;
+  }) : useHapticFeedback = useHapticFeedback ?? true;
 
   /// Creates a phone input with a country selector above the number field.
   const factory CountryPhoneInput.extended({
@@ -87,22 +85,17 @@ class CountryPhoneInput extends StatefulWidget {
     bool shouldCloseOnSwipeDown,
     double? initialChildSize,
     double? minChildSize,
+    CountryPickerSurfaceBuilder? surfaceBuilder,
     bool? useHapticFeedback,
 
     // Country list.
-    List<String>? filter,
     List<String>? exclude,
     List<String>? favorites,
+    List<String>? filter,
     bool? showGroup,
     bool? showSearch,
     bool showPhoneCode,
     bool showWorldWide,
-
-    // Deprecated options.
-    @Deprecated('Use autofocus instead. Will be removed in 1.0.0.')
-    bool useAutofocus,
-    @Deprecated('Use useHapticFeedback instead. Will be removed in 1.0.0.')
-    bool useHaptickFeedback,
 
     Key? key,
   }) = CountryPhoneInput$Extended;
@@ -117,6 +110,7 @@ class CountryPhoneInput extends StatefulWidget {
 
   /// Called after the user selects a different country.
   final ValueChanged<Country>? onCountryChanged;
+
   // Phone editing.
 
   /// An external controller for the full phone number and its status.
@@ -143,6 +137,7 @@ class CountryPhoneInput extends StatefulWidget {
   /// Automatic formatting uses the country's supported lengths for completion.
   /// Manual formatting uses [Country.mask].
   final bool useCountryFormatting;
+
   // Picker presentation.
 
   /// Whether tapping the country selector opens the picker.
@@ -165,18 +160,22 @@ class CountryPhoneInput extends StatefulWidget {
   /// The minimum fraction of available height occupied by the picker sheet.
   final double? minChildSize;
 
+  /// {@macro country_picker_surface_builder}
+  final CountryPickerSurfaceBuilder? surfaceBuilder;
+
   /// Whether picker interactions provide haptic feedback.
   final bool useHapticFeedback;
-  // Country list.
 
-  /// The country codes allowed in the picker.
-  final List<String>? filter;
+  // Country list.
 
   /// The country codes omitted from the picker.
   final List<String>? exclude;
 
   /// The country codes shown first in the picker.
   final List<String>? favorites;
+
+  /// The country codes allowed in the picker.
+  final List<String>? filter;
 
   /// Whether to group countries by their first letter.
   final bool? showGroup;
@@ -189,15 +188,6 @@ class CountryPhoneInput extends StatefulWidget {
 
   /// Whether to include the [Country.worldWide] option in the picker.
   final bool showWorldWide;
-  // Deprecated options.
-
-  /// Whether to autofocus the country search field.
-  @Deprecated('Use autofocus instead. Will be removed in 1.0.0.')
-  final bool useAutofocus;
-
-  /// Whether picker interactions provide haptic feedback.
-  @Deprecated('Use useHapticFeedback instead. Will be removed in 1.0.0.')
-  final bool useHaptickFeedback;
 
   @override
   State<CountryPhoneInput> createState() => _CountryPhoneInputState();
@@ -205,9 +195,6 @@ class CountryPhoneInput extends StatefulWidget {
 
 /// Shares controller ownership and editing behavior between the input layouts.
 mixin _CountryPhoneInputStateMixin<T extends CountryPhoneInput> on State<T> {
-  /// Notifies the layout painters when the resolved theme changes.
-  final ValueNotifier<CountryPickerTheme?> _pickerTheme = ValueNotifier(null);
-
   /// Tracks the horizontal offset shared by the editor and its mask.
   final ScrollController _phoneScrollController = ScrollController();
 
@@ -257,12 +244,12 @@ mixin _CountryPhoneInputStateMixin<T extends CountryPhoneInput> on State<T> {
 
     final leadingPrefixes = _manualLeadingPrefixes(_countryController.value);
     _formatter = widget.useCountryFormatting
-        ? CountryInputFormatter.forCountry(
+        ? .forCountry(
             country: _countryController.value,
             shouldTryStripLeadingPrefix: widget.shouldReplace8,
           )
         : CountryInputFormatter(
-            filter: {'0': RegExp('[0-9]')},
+            filter: {'0': kRegExpDigit},
             mask: _countryController.value.mask,
             example: _countryController.value.example,
             phoneCode: _countryController.value.phoneCode,
@@ -291,12 +278,6 @@ mixin _CountryPhoneInputStateMixin<T extends CountryPhoneInput> on State<T> {
     _phoneController.addListener(_handleEditingValueChanged);
     _controller.addListener(_handleControllerChanged);
     _updateControllerValue(text: text.isEmpty ? text : null);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _pickerTheme.value = CountryPickerTheme.resolve(context);
   }
 
   @override
@@ -553,7 +534,7 @@ mixin _CountryPhoneInputStateMixin<T extends CountryPhoneInput> on State<T> {
       _formatter.clear();
       return TextEditingValue(
         text: rawText,
-        selection: TextSelection.collapsed(offset: rawText.length),
+        selection: .collapsed(offset: rawText.length),
       );
     }
     final normalized = _formatter.normalizePhoneText(
@@ -564,22 +545,20 @@ mixin _CountryPhoneInputStateMixin<T extends CountryPhoneInput> on State<T> {
 
     _formatter.clear();
     if (normalized.isEmpty) {
-      return const TextEditingValue(
-        selection: TextSelection.collapsed(offset: 0),
-      );
+      return const TextEditingValue(selection: .collapsed(offset: 0));
     }
 
     final formattedValue = _formatter.formatEditUpdate(
-      TextEditingValue.empty,
+      .empty,
       TextEditingValue(
         text: normalized,
-        selection: TextSelection.collapsed(offset: normalized.length),
+        selection: .collapsed(offset: normalized.length),
       ),
     );
 
     return formattedValue.copyWith(
       selection: _mapPhoneSelection(rawText, formattedValue.text, selection),
-      composing: TextRange.empty,
+      composing: .empty,
     );
   }
 
@@ -590,12 +569,11 @@ mixin _CountryPhoneInputStateMixin<T extends CountryPhoneInput> on State<T> {
     TextSelection? selection,
   ) {
     if (selection == null || !selection.isValid) {
-      return TextSelection.collapsed(offset: formattedText.length);
+      return .collapsed(offset: formattedText.length);
     }
 
-    final digit = RegExp(r'\d');
-    final originalDigits = digit.allMatches(rawText).toList();
-    final formattedDigits = digit.allMatches(formattedText).toList();
+    final originalDigits = kRegExpDigit.allMatches(rawText).toList();
+    final formattedDigits = kRegExpDigit.allMatches(formattedText).toList();
     final strippedDigits = originalDigits.length - formattedDigits.length;
 
     int offsetFor(int offset) {
@@ -617,7 +595,6 @@ mixin _CountryPhoneInputStateMixin<T extends CountryPhoneInput> on State<T> {
 
   @override
   void dispose() {
-    _pickerTheme.dispose();
     _phoneFocusNode.dispose();
     _phoneScrollController.dispose();
     _phoneController
@@ -676,7 +653,7 @@ mixin _CountryPhoneInputStateMixin<T extends CountryPhoneInput> on State<T> {
     final previousPhone = _controller.resolution.phone;
     final value = _inputFormatter.formatEditUpdate(
       composing,
-      composing.copyWith(composing: TextRange.empty),
+      composing.copyWith(composing: .empty),
     );
     _setEditingValue(value);
     if (draft != value.text && previousPhone != _controller.resolution.phone) {
@@ -707,6 +684,35 @@ mixin _CountryPhoneInputStateMixin<T extends CountryPhoneInput> on State<T> {
       widget.onChanged?.call(_controller.text);
     }
   }
+
+  /// Accessibility label of the country button.
+  String _semanticsLabelOf(CountryLocalizations localization, Country country) {
+    final name =
+        localization.getFormatedCountryNameByCode(country.countryCode) ??
+        country.name;
+    return country.phoneCode.isEmpty ? name : '$name, +${country.phoneCode}';
+  }
+
+  Widget _buildPhoneField({
+    required Key key,
+    required Country country,
+    required TextStyle? textStyle,
+    EdgeInsetsGeometry? contentPadding,
+  }) => _PhoneField(
+    fieldKey: key,
+    country: country,
+    textStyle: textStyle,
+    contentPadding: contentPadding,
+    controller: _phoneController,
+    focusNode: _phoneFocusNode,
+    scrollController: _phoneScrollController,
+    autofocus: widget.autofocus,
+    onChanged: _handleTextChanged,
+    useCountryFormatting: widget.useCountryFormatting,
+    formatter: _formatter,
+    inputFormatter: _inputFormatter,
+    placeholder: widget.placeholder,
+  );
 }
 
 /// Applies the country selection and IME rules to edits from the phone field.
@@ -749,7 +755,7 @@ final class _PhoneInputFormatter extends TextInputFormatter {
       _formatter.clear();
       return isForeign
           ? newValue
-          : _formatter.formatEditUpdate(TextEditingValue.empty, newValue);
+          : _formatter.formatEditUpdate(.empty, newValue);
     }
     if (!isForeign) {
       final value = _formatter.formatEditUpdate(oldValue, newValue);
@@ -767,7 +773,7 @@ final class _PhoneInputFormatter extends TextInputFormatter {
       oldValue,
       TextEditingValue(
         text: committed,
-        selection: TextSelection.collapsed(offset: committed.length),
+        selection: .collapsed(offset: committed.length),
       ),
     );
   }
@@ -792,7 +798,6 @@ class _PhoneField extends StatelessWidget {
     required this.inputFormatter,
 
     // Appearance.
-    required this.pickerTheme,
     required this.textStyle,
     this.placeholder,
     this.contentPadding,
@@ -832,9 +837,6 @@ class _PhoneField extends StatelessWidget {
   final TextInputFormatter inputFormatter;
   // Appearance.
 
-  /// Provides the color used to derive the mask hint color.
-  final CountryPickerTheme pickerTheme;
-
   /// The style used for the entered text and the cursor.
   final TextStyle? textStyle;
 
@@ -842,7 +844,7 @@ class _PhoneField extends StatelessWidget {
   final String? placeholder;
 
   /// The padding applied to the text field's decoration.
-  final EdgeInsets? contentPadding;
+  final EdgeInsetsGeometry? contentPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -851,10 +853,8 @@ class _PhoneField extends StatelessWidget {
         useCountryFormatting &&
         placeholder == null &&
         formatter.maskHint != null;
-    final pickerTextStyle = pickerTheme.textStyle;
-    final hintColor =
-        (pickerTextStyle?.foreground?.color ?? pickerTextStyle?.color)
-            ?.withValues(alpha: .5);
+    final hintColor = (textStyle?.foreground?.color ?? textStyle?.color)
+        ?.withValues(alpha: .5);
     final decoration = InputDecoration(
       hintText: showMask
           ? null
@@ -865,12 +865,12 @@ class _PhoneField extends StatelessWidget {
           ? textStyle
           : textStyle?.copyWith(foreground: Paint()..color = hintColor),
       contentPadding: contentPadding,
-      border: InputBorder.none,
-      errorBorder: InputBorder.none,
-      enabledBorder: InputBorder.none,
-      focusedBorder: InputBorder.none,
-      disabledBorder: InputBorder.none,
-      focusedErrorBorder: InputBorder.none,
+      border: .none,
+      errorBorder: .none,
+      enabledBorder: .none,
+      focusedBorder: .none,
+      disabledBorder: .none,
+      focusedErrorBorder: .none,
     );
 
     final field = TextFormField(
@@ -883,13 +883,12 @@ class _PhoneField extends StatelessWidget {
       scrollController: showMask ? scrollController : null,
       onChanged: onChanged,
       cursorColor: textStyle?.color,
-      cursorHeight: textStyle?.fontSize,
       style: textStyle,
       decoration: decoration,
-      textDirection: showMask ? TextDirection.ltr : null,
+      textDirection: showMask ? .ltr : null,
     );
     return Semantics(
-      label: showMask ? localization.phonePlaceholder : null,
+      label: localization.phonePlaceholder,
       child: _PhoneMask(
         color: showMask ? hintColor : null,
         scrollController: scrollController,
@@ -922,107 +921,153 @@ final class _PhoneTextEditingController extends TextEditingController {
 /// State for widget [CountryPhoneInput].
 class _CountryPhoneInputState extends State<CountryPhoneInput>
     with _CountryPhoneInputStateMixin {
-  /// Paints the background of the number field in the compact layout.
-  late final _BackgroundPainter _painter = _BackgroundPainter(
-    pickerTheme: _pickerTheme,
-  );
-
   @override
   Widget build(BuildContext context) {
     final pickerTheme = CountryPickerTheme.resolve(context);
-    final textStyle = pickerTheme.textStyle;
-    final constraints = BoxConstraints(
-      minHeight: pickerTheme.inputHeight,
-      maxHeight: pickerTheme.inputHeight,
-      minWidth: pickerTheme.inputHeight,
+    final backgroundPainter = _BackgroundPainter(
+      color: pickerTheme.onBackgroundColor,
+      cornerRadius: pickerTheme.baseCornerRadius,
     );
-    return ValueListenableBuilder(
-      valueListenable: _countryController,
-      builder: (context, selected, _) => Row(
-        spacing: pickerTheme.indent,
-        children: <Widget>[
-          ConstrainedBox(
-            constraints: constraints,
-            child: CupertinoButton(
-              key: const ValueKey<String>('country_picker_phone_code'),
-              padding: .symmetric(horizontal: pickerTheme.padding),
-              borderRadius: .all(.circular(pickerTheme.radius)),
-              color: pickerTheme.onBackgroundColor,
-              pressedOpacity: .6,
-              onPressed: () => widget.enableOpenPicker
-                  ? showCountryPicker(
-                      context: context,
-                      exclude: widget.exclude,
-                      favorites: widget.favorites,
-                      filter: widget.filter,
-                      expand: widget.expand,
-                      autofocus: widget.autofocus || widget.useAutofocus,
-                      showGroup: widget.showGroup,
-                      showSearch: widget.showSearch,
-                      showPhoneCode: widget.showPhoneCode,
-                      showWorldWide: widget.showWorldWide,
-                      shouldCloseOnSwipeDown: widget.shouldCloseOnSwipeDown,
-                      useHapticFeedback: widget.useHapticFeedback,
-                      isScrollControlled: widget.isScrollControlled,
-                      initialChildSize: widget.initialChildSize,
-                      minChildSize: widget.minChildSize,
-                      selected: _countryController,
-                      onSelect: _handleCountrySelected,
-                    )
-                  : null,
-              child: Center(
-                child: Row(
-                  spacing: 3,
-                  mainAxisSize: .min,
-                  children: <Widget>[
-                    if (selected.flagEmoji.isNotEmpty) ...<Widget>[
-                      Text(
-                        selected.flagEmoji,
-                        style: textStyle?.copyWith(letterSpacing: 0),
-                      ),
-                    ],
-                    if (selected.phoneCode.isNotEmpty) ...<Widget>[
-                      Text('+${selected.phoneCode}', style: textStyle),
-                    ],
-                  ],
+    final localization = CountryLocalizations.of(context);
+    final textStyle = pickerTheme.textStyle;
+    final measuredStyle = MediaQuery.boldTextOf(context)
+        ? textStyle?.merge(const TextStyle(fontWeight: .bold))
+        : textStyle;
+    final height =
+        computeTextHeight(context, textStyle ?? const TextStyle(), null) +
+        pickerTheme.padding;
+    final constraints = BoxConstraints.tightFor(
+      height: height > pickerTheme.inputHeight
+          ? height
+          : pickerTheme.inputHeight,
+    );
+    return LayoutBuilder(
+      builder: (context, available) => ValueListenableBuilder(
+        valueListenable: _countryController,
+        builder: (context, selected, _) {
+          final label = TextPainter(
+            textScaler: MediaQuery.textScalerOf(context),
+            textDirection: Directionality.of(context),
+            text: TextSpan(
+              style: measuredStyle,
+              children: <InlineSpan>[
+                TextSpan(
+                  text: selected.flagEmoji,
+                  style: TextStyle(fontFamily: CountryFlagFontUtil.fontFamily),
                 ),
-              ),
+                if (selected.phoneCode.isNotEmpty) ...<InlineSpan>[
+                  TextSpan(text: ' +${selected.phoneCode}'),
+                ],
+              ],
             ),
-          ),
-          Flexible(
-            child: ConstrainedBox(
-              constraints: constraints,
-              child: RepaintBoundary(
-                key: const ValueKey<String>('country_phone_number_background'),
-                child: CustomPaint(
-                  painter: _painter,
-                  child: Center(
-                    child: _PhoneField(
-                      fieldKey: const ValueKey<String>('country_phone_number'),
-                      useCountryFormatting: widget.useCountryFormatting,
-                      placeholder: widget.placeholder,
-                      autofocus: widget.autofocus,
-                      country: selected,
-                      textStyle: textStyle,
-                      pickerTheme: pickerTheme,
-                      formatter: _formatter,
-                      focusNode: _phoneFocusNode,
-                      controller: _phoneController,
-                      onChanged: _handleTextChanged,
-                      inputFormatter: _inputFormatter,
-                      scrollController: _phoneScrollController,
-                      contentPadding: .symmetric(
-                        horizontal: pickerTheme.padding,
+          )..layout();
+          // Keep a useful number field instead of squeezing it beside a large code.
+          final stacked =
+              available.maxWidth <
+              label.width +
+                  pickerTheme.padding * 2 +
+                  pickerTheme.padding / 1.6 +
+                  pickerTheme.inputHeight * 2;
+          label.dispose();
+          final button = ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.minHeight),
+            child: Semantics(
+              enabled: widget.enableOpenPicker,
+              child: CupertinoButton(
+                key: const ValueKey<String>('country_picker_phone_code'),
+                borderRadius: .all(.circular(pickerTheme.baseCornerRadius)),
+                padding: .symmetric(horizontal: pickerTheme.padding),
+                color: pickerTheme.onBackgroundColor,
+                pressedOpacity: .6,
+                onPressed: widget.enableOpenPicker
+                    ? () => showCountryPicker(
+                        context: context,
+                        exclude: widget.exclude,
+                        favorites: widget.favorites,
+                        filter: widget.filter,
+                        expand: widget.expand,
+                        autofocus: widget.autofocus,
+                        showGroup: widget.showGroup,
+                        showSearch: widget.showSearch,
+                        showPhoneCode: widget.showPhoneCode,
+                        showWorldWide: widget.showWorldWide,
+                        shouldCloseOnSwipeDown: widget.shouldCloseOnSwipeDown,
+                        useHapticFeedback: widget.useHapticFeedback,
+                        isScrollControlled: widget.isScrollControlled,
+                        initialChildSize: widget.initialChildSize,
+                        minChildSize: widget.minChildSize,
+                        surfaceBuilder: widget.surfaceBuilder,
+                        selected: _countryController,
+                        onSelect: _handleCountrySelected,
+                      )
+                    : null,
+                child: Semantics(
+                  // Announce the country instead of the emoji flag name.
+                  label: _semanticsLabelOf(localization, selected),
+                  child: ExcludeSemantics(
+                    child: Center(
+                      heightFactor: 1,
+                      child: Wrap(
+                        alignment: .center,
+                        crossAxisAlignment: .center,
+                        spacing: 3,
+                        children: <Widget>[
+                          if (selected.flagEmoji.isNotEmpty) ...<Widget>[
+                            Text.rich(
+                              TextSpan(
+                                text: selected.flagEmoji,
+                                style: TextStyle(
+                                  fontFamily: CountryFlagFontUtil.fontFamily,
+                                ),
+                              ),
+                              style: textStyle?.copyWith(letterSpacing: 0),
+                            ),
+                          ],
+                          if (selected.phoneCode.isNotEmpty)
+                            Text('+${selected.phoneCode}', style: textStyle),
+                        ],
                       ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          );
+          final field = ConstrainedBox(
+            constraints: constraints,
+            child: RepaintBoundary(
+              key: const ValueKey<String>('country_phone_number_background'),
+              child: CustomPaint(
+                painter: backgroundPainter,
+                child: Center(
+                  child: _buildPhoneField(
+                    key: const ValueKey<String>('country_phone_number'),
+                    country: selected,
+                    textStyle: textStyle,
+                    contentPadding: .symmetric(horizontal: pickerTheme.padding),
+                  ),
+                ),
+              ),
+            ),
+          );
+          if (stacked) {
+            return Column(
+              mainAxisSize: .min,
+              crossAxisAlignment: .stretch,
+              spacing: pickerTheme.padding / 1.6,
+              children: [button, field],
+            );
+          }
+          return Row(
+            spacing: pickerTheme.padding / 1.6,
+            children: [
+              button,
+              Flexible(child: field),
+            ],
+          );
+        },
       ),
-    ); // +79378032888
+    );
   }
 }
 
@@ -1052,20 +1097,17 @@ class CountryPhoneInput$Extended extends CountryPhoneInput {
     super.shouldCloseOnSwipeDown,
     super.initialChildSize,
     super.minChildSize,
+    super.surfaceBuilder,
     super.useHapticFeedback,
 
     // Country list.
-    super.filter,
     super.exclude,
     super.favorites,
+    super.filter,
     super.showGroup,
     super.showSearch,
     super.showPhoneCode,
     super.showWorldWide,
-
-    // Deprecated options.
-    super.useAutofocus,
-    super.useHaptickFeedback,
 
     super.key,
   });
@@ -1082,21 +1124,21 @@ class _CountryPhoneInput$ExtendedState extends State<CountryPhoneInput$Extended>
   Widget build(BuildContext context) {
     final pickerTheme = CountryPickerTheme.resolve(context);
     final localization = CountryLocalizations.of(context);
+    final textStyle = pickerTheme.textStyle?.copyWith(
+      fontSize: pickerTheme.textStyle?.fontSize ?? 20,
+    );
     final padding = EdgeInsets.symmetric(
       horizontal: pickerTheme.padding / 2,
-      vertical: pickerTheme.indent,
+      vertical: pickerTheme.padding / 1.6,
     );
-    final textStyle = CountryPickerTheme.maybeOf(context)?.textStyle;
-    final effectiveTextStyle = pickerTheme.textStyle?.copyWith(
-      fontSize: textStyle?.fontSize ?? 20,
-    );
+    final dividerSize = 1 / MediaQuery.devicePixelRatioOf(context);
     final divider = Divider(
-      height: 1,
       thickness: 1,
+      height: dividerSize,
       color: pickerTheme.dividerColor,
     );
     return Material(
-      color: pickerTheme.onBackgroundColor,
+      color: pickerTheme.backgroundColor,
       child: ValueListenableBuilder(
         valueListenable: _countryController,
         builder: (_, selected, _) => Column(
@@ -1105,104 +1147,119 @@ class _CountryPhoneInput$ExtendedState extends State<CountryPhoneInput$Extended>
             divider,
 
             // --- Country name with flag --- //
-            CupertinoButton(
-              key: const ValueKey<String>('country_picker_button_extended'),
-              padding: EdgeInsets.only(
-                top: pickerTheme.indent,
-                left: pickerTheme.padding,
-                bottom: pickerTheme.indent,
-                right: pickerTheme.padding / 2,
-              ),
-              onPressed: widget.enableOpenPicker
-                  ? () => showCountryPicker(
-                      context: context,
-                      selected: _countryController,
-                      onSelect: _handleCountrySelected,
-                      expand: widget.expand,
-                      filter: widget.filter,
-                      exclude: widget.exclude,
-                      favorites: widget.favorites,
-                      autofocus: widget.autofocus || widget.useAutofocus,
-                      showGroup: widget.showGroup,
-                      showSearch: widget.showSearch,
-                      showPhoneCode: widget.showPhoneCode,
-                      showWorldWide: widget.showWorldWide,
-                      useHapticFeedback: widget.useHapticFeedback,
-                      isScrollControlled: widget.isScrollControlled,
-                      shouldCloseOnSwipeDown: widget.shouldCloseOnSwipeDown,
-                      initialChildSize: widget.initialChildSize,
-                      minChildSize: widget.minChildSize,
-                    )
-                  : null,
-              child: SizedBox(
-                width: double.infinity,
-                child: Text(
-                  '${selected.flagEmoji} '
-                  '${localization.getFormatedCountryNameByCode(selected.countryCode) ?? selected.name}',
-                  style: effectiveTextStyle?.copyWith(fontWeight: .w500),
+            Semantics(
+              enabled: widget.enableOpenPicker,
+              child: CupertinoButton(
+                key: const ValueKey<String>('country_picker_button_extended'),
+                padding: .only(
+                  left: pickerTheme.padding,
+                  right: pickerTheme.padding / 2,
+                  top: pickerTheme.padding / 1.6,
+                  bottom: pickerTheme.padding / 1.6,
+                ),
+                onPressed: widget.enableOpenPicker
+                    ? () => showCountryPicker(
+                        context: context,
+                        exclude: widget.exclude,
+                        favorites: widget.favorites,
+                        filter: widget.filter,
+                        expand: widget.expand,
+                        autofocus: widget.autofocus,
+                        showGroup: widget.showGroup,
+                        showSearch: widget.showSearch,
+                        showPhoneCode: widget.showPhoneCode,
+                        showWorldWide: widget.showWorldWide,
+                        isScrollControlled: widget.isScrollControlled,
+                        useHapticFeedback: widget.useHapticFeedback,
+                        shouldCloseOnSwipeDown: widget.shouldCloseOnSwipeDown,
+                        initialChildSize: widget.initialChildSize,
+                        minChildSize: widget.minChildSize,
+                        surfaceBuilder: widget.surfaceBuilder,
+                        selected: _countryController,
+                        onSelect: _handleCountrySelected,
+                      )
+                    : null,
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Text.rich(
+                    TextSpan(
+                      children: <InlineSpan>[
+                        TextSpan(
+                          text: selected.flagEmoji,
+                          style: TextStyle(
+                            fontFamily: CountryFlagFontUtil.fontFamily,
+                          ),
+                        ),
+                        TextSpan(
+                          text:
+                              ' ${localization.getFormatedCountryNameByCode(selected.countryCode) ?? selected.name}',
+                        ),
+                      ],
+                    ),
+                    style: textStyle?.copyWith(fontWeight: .w500),
+                    // Announce the country instead of the emoji flag name.
+                    semanticsLabel: _semanticsLabelOf(localization, selected),
+                  ),
                 ),
               ),
             ),
 
             // --- Divider --- //
             SizedBox(
-              height: 1,
+              height: dividerSize,
               child: CustomPaint(
-                size: Size(MediaQuery.of(context).size.width, 1),
-                painter: _DividerPainter(pickerTheme: _pickerTheme),
+                size: Size(MediaQuery.widthOf(context), 1),
+                painter: _DividerPainter(color: pickerTheme.dividerColor),
               ),
             ),
 
             // --- Input with mask --- //
-            Row(
-              children: <Widget>[
-                if (selected.phoneCode.isNotEmpty) ...<Widget>[
-                  // --- Phone code --- //
-                  Padding(
-                    padding: padding,
-                    child: Text(
-                      '+${selected.phoneCode}',
-                      textAlign: .center,
-                      style: effectiveTextStyle,
+            LayoutBuilder(
+              builder: (context, constraints) => Row(
+                children: <Widget>[
+                  if (selected.phoneCode.isNotEmpty) ...<Widget>[
+                    // --- Phone code --- //
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: constraints.maxWidth / 2,
+                      ),
+                      child: Padding(
+                        padding: padding,
+                        child: Text(
+                          '+${selected.phoneCode}',
+                          overflow: .ellipsis,
+                          textAlign: .center,
+                          style: textStyle,
+                          maxLines: 1,
+                        ),
+                      ),
                     ),
-                  ),
 
-                  // --- Divider --- //
-                  SizedBox(
-                    height: 30,
-                    child: VerticalDivider(
-                      color: pickerTheme.dividerColor,
-                      thickness: 1,
+                    // --- Divider --- //
+                    SizedBox(
+                      height: 30,
+                      child: VerticalDivider(
+                        color: pickerTheme.dividerColor,
+                        width: dividerSize,
+                        thickness: 1,
+                      ),
+                    ),
+                  ],
+                  // --- Phone input --- //
+                  Flexible(
+                    child: Padding(
+                      padding: .symmetric(horizontal: padding.horizontal / 2.5),
+                      child: _buildPhoneField(
+                        key: const ValueKey<String>(
+                          'country_phone_input_extended',
+                        ),
+                        country: selected,
+                        textStyle: textStyle,
+                      ),
                     ),
                   ),
                 ],
-
-                // --- Phone input --- //
-                Flexible(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: padding.horizontal / 2.5,
-                    ),
-                    child: _PhoneField(
-                      fieldKey: const ValueKey<String>(
-                        'country_phone_input_extended',
-                      ),
-                      autofocus: widget.autofocus,
-                      placeholder: widget.placeholder,
-                      country: selected,
-                      pickerTheme: pickerTheme,
-                      textStyle: effectiveTextStyle,
-                      formatter: _formatter,
-                      focusNode: _phoneFocusNode,
-                      controller: _phoneController,
-                      onChanged: _handleTextChanged,
-                      inputFormatter: _inputFormatter,
-                      scrollController: _phoneScrollController,
-                      useCountryFormatting: widget.useCountryFormatting,
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
             divider,
           ],
@@ -1256,14 +1313,11 @@ class _PhoneMask extends SingleChildRenderObjectWidget {
 /// Positions the remaining mask using the descendant [RenderEditable].
 class _RenderPhoneMask extends RenderProxyBox {
   _RenderPhoneMask({
-    required ScrollController scrollController,
-    required TextEditingController controller,
-    required CountryInputFormatter formatter,
-    required Color? color,
-  }) : _scrollController = scrollController,
-       _controller = controller,
-       _formatter = formatter,
-       _color = color;
+    required this._scrollController,
+    required this._controller,
+    required this._formatter,
+    required this._color,
+  });
 
   /// The editor's horizontal scroll notifications.
   ScrollController _scrollController;
@@ -1321,6 +1375,7 @@ class _RenderPhoneMask extends RenderProxyBox {
     _scrollController.removeListener(markNeedsPaint);
   }
 
+  /// Locates the editable so its scroll and caret geometry can position the hint.
   static RenderEditable? _findEditable(RenderObject object) {
     if (object is RenderEditable) return object;
     RenderEditable? editable;
@@ -1348,21 +1403,16 @@ class _RenderPhoneMask extends RenderProxyBox {
 
     final editable = _findEditable(child);
     if (editable == null || !editable.hasSize) return;
-    final origin = offset + editable.localToGlobal(Offset.zero, ancestor: this);
+    final origin = offset + editable.localToGlobal(.zero, ancestor: this);
     final bounds = (origin & editable.size).intersect(offset & size);
     if (bounds.isEmpty) return;
 
     // The collapsed selection endpoint includes the horizontal scroll offset.
     final end = editable
-        .getEndpointsForSelection(
-          TextSelection.collapsed(offset: value.text.length),
-        )
+        .getEndpointsForSelection(.collapsed(offset: value.text.length))
         .single
         .point;
-    final baseline = editable.getDryBaseline(
-      editable.constraints,
-      TextBaseline.alphabetic,
-    );
+    final baseline = editable.getDryBaseline(editable.constraints, .alphabetic);
     if (baseline == null || origin.dx + end.dx >= bounds.right) return;
 
     final style = editable.text?.style ?? const TextStyle();
@@ -1387,10 +1437,7 @@ class _RenderPhoneMask extends RenderProxyBox {
       origin +
           Offset(
             end.dx,
-            baseline -
-                painter.computeDistanceToActualBaseline(
-                  TextBaseline.alphabetic,
-                ),
+            baseline - painter.computeDistanceToActualBaseline(.alphabetic),
           ),
     );
     canvas.restore();
@@ -1402,66 +1449,67 @@ class _RenderPhoneMask extends RenderProxyBox {
 /// {@macro country_phone_input}
 class _DividerPainter extends CustomPainter {
   /// Creates a [_DividerPainter].
-  _DividerPainter({required this.pickerTheme}) : super(repaint: pickerTheme);
+  const _DividerPainter({required this.color});
 
-  /// Notifier for country picker theme.
-  final ValueNotifier<CountryPickerTheme?> pickerTheme;
-
-  /// The color to fill in the background of the rounded rectangle.
-  Color? get dividerColor => pickerTheme.value?.dividerColor;
+  /// The divider color from the resolved picker theme.
+  final Color? color;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final color = this.color;
+    if (color == null) return;
+
     final points = <Offset>[
-      Offset.zero,
+      .zero,
       const Offset(22, 0),
       const Offset(30, 8),
       const Offset(38, 0),
       Offset(size.width, 0),
     ];
     final paint = Paint()
-      ..color = dividerColor ?? Colors.black
+      ..color = color
       ..strokeCap = .round
       ..strokeWidth = 1;
     canvas.drawPoints(ui.PointMode.polygon, points, paint);
   }
 
   @override
-  bool shouldRepaint(CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _DividerPainter oldDelegate) =>
+      color != oldDelegate.color;
+
+  @override
+  bool shouldRebuildSemantics(CustomPainter oldDelegate) => false;
 }
 
-/// Background painter for [CountryPhoneInput].
-/// {@macro country_phone_input}
+/// Paints the themed background of [CountryPhoneInput].
 class _BackgroundPainter extends CustomPainter {
-  /// Creates a [CustomPaint] that paints a rounded rectangle.
-  const _BackgroundPainter({required this.pickerTheme})
-    : super(repaint: pickerTheme);
+  /// Creates the compact field background with its resolved color and radius.
+  const _BackgroundPainter({required this.color, required this.cornerRadius});
 
-  /// Notifier for country picker theme.
-  final ValueNotifier<CountryPickerTheme?> pickerTheme;
+  /// The field fill from the resolved picker theme.
+  final Color? color;
 
-  /// The color to fill in the background of the rounded rectangle.
-  Color? get color => pickerTheme.value?.onBackgroundColor;
-
-  /// The radius of the rounded corners of the rectangle.
-  double? get radius => pickerTheme.value?.radius;
+  /// The field corner radius in logical pixels.
+  final double cornerRadius;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final effectiveRadius = Radius.circular(radius ?? 10);
-    final paint = Paint()..color = color ?? Colors.grey;
+    final color = this.color;
+    if (color == null) return;
+
     final rrect = RRect.fromLTRBR(
       0,
       0,
       size.width,
       size.height,
-      effectiveRadius,
+      .circular(cornerRadius),
     );
-    canvas.drawRRect(rrect, paint);
+    canvas.drawRRect(rrect, Paint()..color = color);
   }
 
   @override
-  bool shouldRepaint(CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _BackgroundPainter oldDelegate) =>
+      color != oldDelegate.color || cornerRadius != oldDelegate.cornerRadius;
 
   @override
   bool shouldRebuildSemantics(CustomPainter oldDelegate) => false;

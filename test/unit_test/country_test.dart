@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_simple_country_picker/flutter_simple_country_picker.dart';
+import 'package:flutter_simple_country_picker/src/localization/translations/de.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final class _FakeCountryLocalizations extends CountryLocalizations {
@@ -193,6 +194,16 @@ void main() => group('Country -', () {
     },
   );
 
+  test('startsWith ignores diacritics in the query and the names', () {
+    final country = Country.fromCountryCode('AT');
+    const localization = CountryLocalizationsDe();
+
+    expect(country.startsWith('Öster', localization), isTrue);
+    expect(country.startsWith('oster', localization), isTrue);
+    expect(country.startsWith('ÖSTER', localization), isTrue);
+    expect(country.startsWith('ägypten', localization), isFalse);
+  });
+
   test('copyWith should override all supported fields', () {
     final updated = original.copyWith(
       phoneCode: '44',
@@ -243,16 +254,13 @@ void main() => group('Country -', () {
     expect(() => Country.fromLocale(const Locale('en')), throwsArgumentError);
   });
 
-  test(
-    'fromCountryCodeOrNull should support empty, worldwide, alias and direct codes',
-    () {
-      expect(Country.fromCountryCodeOrNull('   '), isNull);
-      expect(Country.fromCountryCodeOrNull('WW'), same(Country.worldWide));
-      expect(Country.fromCountryCodeOrNull('IC')?.countryCode, 'ES');
-      expect(Country.fromCountryCodeOrNull('US')?.countryCode, 'US');
-      expect(Country.fromCountryCodeOrNull('ZZ'), isNull);
-    },
-  );
+  test('fromCountryCodeOrNull should support empty, worldwide, alias and direct codes', () {
+    expect(Country.fromCountryCodeOrNull('   '), isNull);
+    expect(Country.fromCountryCodeOrNull('WW'), same(Country.worldWide));
+    expect(Country.fromCountryCodeOrNull('IC')?.countryCode, 'ES');
+    expect(Country.fromCountryCodeOrNull('US')?.countryCode, 'US');
+    expect(Country.fromCountryCodeOrNull('ZZ'), isNull);
+  });
 
   test('fromCountryCode should support aliases and throw on invalid input', () {
     expect(Country.fromCountryCode('TA').countryCode, 'SH');

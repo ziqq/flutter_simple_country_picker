@@ -117,8 +117,7 @@ const Map<String, String> _names = {
   'GU': 'Guam',
   'GW': 'il-Guinea-Bissau',
   'GY': 'il-Guyana',
-  'HK':
-      'ir-Reġjun Amministrattiv Speċjali ta’ Hong Kong tar-Repubblika tal-Poplu taċ-Ċina',
+  'HK': 'ir-Reġjun Amministrattiv Speċjali ta’ Hong Kong tar-Repubblika tal-Poplu taċ-Ċina',
   'HM': 'il-Gżejjer Heard u l-Gżejjer McDonald',
   'HN': 'il-Honduras',
   'HR': 'il-Kroazja',
@@ -170,8 +169,7 @@ const Map<String, String> _names = {
   'ML': 'il-Mali',
   'MM': 'il-Myanmar/Burma',
   'MN': 'il-Mongolja',
-  'MO':
-      'ir-Reġjun Amministrattiv Speċjali tal-Macao tar-Repubblika tal-Poplu taċ-Ċina',
+  'MO': 'ir-Reġjun Amministrattiv Speċjali tal-Macao tar-Repubblika tal-Poplu taċ-Ċina',
   'MP': 'Ġżejjer Mariana tat-Tramuntana',
   'MQ': 'Martinique',
   'MR': 'il-Mauritania',

@@ -7,16 +7,14 @@ version: 0.0.1
 publish_to: 'none'
 
 environment:
-  sdk: '>=3.10.0 <4.0.0'
-  flutter: ">=3.44.0"
+  sdk: '>=3.14.0 <4.0.0'
+  flutter: ">=3.50.1"
 
 dependencies:
   flutter:
     sdk: flutter
 
   # Localization
-  flutter_localizations:
-    sdk: flutter
   intl: any
 
   # Utilyties
@@ -26,8 +24,9 @@ dependencies:
   platform_info: ^5.0.0
 
   # Ui & Widgets
+  material_ui: ^1.0.0
+  cupertino_ui: ^1.0.0
   cupertino_icons: ^1.0.8
-  pull_down_button: ^0.10.2
 
   flutter_simple_country_picker:
     path: ../
@@ -50,13 +49,14 @@ dev_dependencies:
   flutter_native_splash: ^2.4.7
 
 flutter:
-  generate: true
   uses-material-design: true
+
+  config:
+    enable-swift-package-manager: true
 
   assets:
     - assets/
     - assets/icons/
-
 
   fonts:
     - family: NotoColorEmoji

@@ -7,8 +7,19 @@
       "request": "launch",
       "flutterMode": "debug",
       "cwd": "${workspaceFolder}/example",
-      "args": [],
-      "env": {}
+      "env": {
+        "PATH": "${env:HOME}/.pub-cache/bin:${env:PATH}"
+      },
+      "windows": {
+        "env": {
+          "PATH": "${env:LOCALAPPDATA}\\mise\\shims;${env:LOCALAPPDATA}\\Pub\\Cache\\bin;${env:PATH}"
+        }
+      },
+      "osx": {
+        "env": {
+          "PATH": "${env:HOME}/.local/share/mise/shims:${env:HOME}/.pub-cache/bin:${env:PATH}"
+        }
+      }
     },
     {
       "name": "preview:mobile:debug",
@@ -16,8 +27,19 @@
       "request": "launch",
       "flutterMode": "debug",
       "program": "${workspaceFolder}/example/lib/src/preview/mobile_preview.dart",
-      "args": [],
-      "env": {}
+      "env": {
+        "PATH": "${env:HOME}/.pub-cache/bin:${env:PATH}"
+      },
+      "windows": {
+        "env": {
+          "PATH": "${env:LOCALAPPDATA}\\mise\\shims;${env:LOCALAPPDATA}\\Pub\\Cache\\bin;${env:PATH}"
+        }
+      },
+      "osx": {
+        "env": {
+          "PATH": "${env:HOME}/.local/share/mise/shims:${env:HOME}/.pub-cache/bin:${env:PATH}"
+        }
+      }
     },
     {
       "name": "preview:web:debug",
@@ -28,7 +50,19 @@
       "args": [
         "--device-id=chrome",
       ],
-      "env": {}
+      "env": {
+        "PATH": "${env:HOME}/.pub-cache/bin:${env:PATH}"
+      },
+      "windows": {
+        "env": {
+          "PATH": "${env:LOCALAPPDATA}\\mise\\shims;${env:LOCALAPPDATA}\\Pub\\Cache\\bin;${env:PATH}"
+        }
+      },
+      "osx": {
+        "env": {
+          "PATH": "${env:HOME}/.local/share/mise/shims:${env:HOME}/.pub-cache/bin:${env:PATH}"
+        }
+      }
     },
     {
       "name": "preview:macos:debug",
@@ -39,7 +73,19 @@
       "args": [
         "--device-id=macOS",
       ],
-      "env": {}
+      "env": {
+        "PATH": "${env:HOME}/.pub-cache/bin:${env:PATH}"
+      },
+      "windows": {
+        "env": {
+          "PATH": "${env:LOCALAPPDATA}\\mise\\shims;${env:LOCALAPPDATA}\\Pub\\Cache\\bin;${env:PATH}"
+        }
+      },
+      "osx": {
+        "env": {
+          "PATH": "${env:HOME}/.local/share/mise/shims:${env:HOME}/.pub-cache/bin:${env:PATH}"
+        }
+      }
     },
     {
       "name": "preview:windows:debug",
@@ -50,7 +96,19 @@
       "args": [
         "--device-id=windows",
       ],
-      "env": {}
+      "env": {
+        "PATH": "${env:HOME}/.pub-cache/bin:${env:PATH}"
+      },
+      "windows": {
+        "env": {
+          "PATH": "${env:LOCALAPPDATA}\\mise\\shims;${env:LOCALAPPDATA}\\Pub\\Cache\\bin;${env:PATH}"
+        }
+      },
+      "osx": {
+        "env": {
+          "PATH": "${env:HOME}/.local/share/mise/shims:${env:HOME}/.pub-cache/bin:${env:PATH}"
+        }
+      }
     },
     {
       "name": "preview:linux:debug",
@@ -61,7 +119,20 @@
       "args": [
         "--device-id=macOS",
       ],
-      "env": {}
+
+      "env": {
+        "PATH": "${env:HOME}/.pub-cache/bin:${env:PATH}"
+      },
+      "windows": {
+        "env": {
+          "PATH": "${env:LOCALAPPDATA}\\mise\\shims;${env:LOCALAPPDATA}\\Pub\\Cache\\bin;${env:PATH}"
+        }
+      },
+      "osx": {
+        "env": {
+          "PATH": "${env:HOME}/.local/share/mise/shims:${env:HOME}/.pub-cache/bin:${env:PATH}"
+        }
+      }
     },
     {
       "name": "test:integration:example",
@@ -70,7 +141,20 @@
       "request": "launch",
       "cwd": "${workspaceFolder}/example",
       "args": [],
-      "env": {}
+
+      "env": {
+        "PATH": "${env:HOME}/.pub-cache/bin:${env:PATH}"
+      },
+      "windows": {
+        "env": {
+          "PATH": "${env:LOCALAPPDATA}\\mise\\shims;${env:LOCALAPPDATA}\\Pub\\Cache\\bin;${env:PATH}"
+        }
+      },
+      "osx": {
+        "env": {
+          "PATH": "${env:HOME}/.local/share/mise/shims:${env:HOME}/.pub-cache/bin:${env:PATH}"
+        }
+      }
     }
   ]
 }

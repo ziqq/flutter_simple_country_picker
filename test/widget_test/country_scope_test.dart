@@ -1,10 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_simple_country_picker/flutter_simple_country_picker.dart';
 import 'package:flutter_simple_country_picker/src/constant/country_codes.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../util/test_util.dart';
 
@@ -122,9 +121,8 @@ void main() => group('CountryScope -', () {
   });
 
   testWidgets('should filter countries by name in scope', (tester) async {
-    final expectedCountry = Country.fromJson(
-      countries[0],
-    ).copyWith(countryCode: 'CA', name: 'Canada');
+    final expectedCountry = Country.fromJson(countries[0])
+        .copyWith(countryCode: 'CA', name: 'Canada');
     final expected = countries
         .map(Country.fromJson)
         .firstWhere((e) => e.countryCode == expectedCountry.countryCode);
@@ -210,31 +208,32 @@ void main() => group('CountryScope -', () {
     expect(() => CountryScope.of(capturedContext), throwsArgumentError);
   });
 
-  testWidgets('CountryScope.countriesOf with listen:true subscribes to updates', (
-    tester,
-  ) async {
-    final snapshots = <int>[];
+  testWidgets(
+    'CountryScope.countriesOf with listen:true subscribes to updates',
+    (tester) async {
+      final snapshots = <int>[];
 
-    await tester.pumpWidget(
-      createWidgetUnderTest(
-        builder: (_) => CountryScope(
-          showPhoneCode: true,
-          child: Builder(
-            builder: (context) {
-              // listen:true uses InheritedModel.inheritFrom (aspect: countries)
-              final cs = CountryScope.countriesOf(context);
-              snapshots.add(cs.length);
-              return const Scaffold(body: SizedBox(key: Key('inner_scope')));
-            },
+      await tester.pumpWidget(
+        createWidgetUnderTest(
+          builder: (_) => CountryScope(
+            showPhoneCode: true,
+            child: Builder(
+              builder: (context) {
+                // listen:true uses InheritedModel.inheritFrom (aspect: countries)
+                final cs = CountryScope.countriesOf(context);
+                snapshots.add(cs.length);
+                return const Scaffold(body: SizedBox(key: Key('inner_scope')));
+              },
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    // After settling the full list should have been loaded.
-    expect(snapshots.last, greaterThan(0));
-  });
+      // After settling the full list should have been loaded.
+      expect(snapshots.last, greaterThan(0));
+    },
+  );
 
   testWidgets(
     'CountryScope.getCountryByCode with listen:false returns correct country',
@@ -257,6 +256,35 @@ void main() => group('CountryScope -', () {
       );
       expect(country, isNotNull);
       expect(country!.countryCode, 'RU');
+    },
+  );
+  testWidgets(
+    'rebuilding a scope without state changes does not notify readers',
+    (tester) async {
+      var builds = 0;
+      late StateSetter rebuild;
+      final child = Builder(
+        builder: (context) {
+          CountryScope.countriesOf(context);
+          builds++;
+          return const SizedBox();
+        },
+      );
+      await tester.pumpWidget(
+        createWidgetUnderTest(
+          builder: (_) => StatefulBuilder(
+            builder: (context, setState) {
+              rebuild = setState;
+              return CountryScope(child: child);
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final before = builds;
+      rebuild(() {});
+      await tester.pumpAndSettle();
+      expect(builds, before);
     },
   );
 });

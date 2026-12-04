@@ -13,6 +13,13 @@ Make sure that your code:
 5.	New functionality is covered by tests. New functionality passes old tests.
 6.	Create example that demonstrate new functionality if it is possible.
 
+## Running project tasks
+
+Install the pinned tools with `mise install` and run `mise exec -- just`
+to list the available recipes. Use `mise exec -- just precommit` for the
+full local checks. The `Makefile` targets still delegate to the same
+recipes, including `make ci` and `make -C example test-unit`.
+
 ## Updating `country_codes`
 
 `lib/src/constant/country_codes.dart` is the source of truth for the bundled
@@ -20,7 +27,7 @@ country dataset. `lib/src/constant/country_codes.g.json` is a generated mirror a
 must never be edited manually.
 
 For a deeper maintainer guide with concrete shared-calling-code examples, see
-`docs/country_codes.md`.
+`docs/country-codes.md`.
 
 ### Update workflow
 
@@ -28,19 +35,19 @@ For a deeper maintainer guide with concrete shared-calling-code examples, see
 2. Regenerate the JSON mirror:
 
 	 ```shell
-	 fvm dart --disable-analytics run tool/dart/generate_json.dart
+	 mise exec -- just generate-json
 	 ```
 
 3. Run the country dataset tests. At minimum, run:
 
 	 ```shell
-	 fvm flutter test test/unit_test/country_codes_test.dart
+	 mise exec -- flutter test test/unit_test/country_codes_test.dart
 	 ```
 
 4. If the new entry changes phone resolution behavior, also run:
 
 	 ```shell
-	 fvm flutter test test/unit_test/country_phone_controller_test.dart
+	 mise exec -- flutter test test/unit_test/country_phone_controller_test.dart
 	 ```
 
 ### Required field invariants

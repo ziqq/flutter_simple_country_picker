@@ -92,44 +92,32 @@ sealed class Pubspec {
   static const PubspecVersion version = (
     /// Non-canonical string representation of the version as provided
     /// in the pubspec.yaml file.
-    representation: r'0.8.0',
+    representation: r'1.0.0-dev.3',
 
     /// Returns a 'canonicalized' representation
     /// of the application version.
     /// This represents the version string in accordance with
     /// Semantic Versioning (SemVer) standards.
-    canonical: r'0.8.0',
+    canonical: r'1.0.0-dev.3',
 
     /// MAJOR version when you make incompatible API changes.
     /// The major version number: 1 in "1.2.3".
-    major: 0,
+    major: 1,
 
     /// MINOR version when you add functionality
     /// in a backward compatible manner.
     /// The minor version number: 2 in "1.2.3".
-    minor: 8,
+    minor: 0,
 
     /// PATCH version when you make backward compatible bug fixes.
     /// The patch version number: 3 in "1.2.3".
     patch: 0,
 
     /// The pre-release identifier: "foo" in "1.2.3-foo".
-    preRelease: <String>[],
+    preRelease: <String>[r'dev', r'3'],
 
     /// The build identifier: "foo" in "1.2.3+foo".
     build: <String>[],
-  );
-
-  /// Build date and time (UTC)
-  static final DateTime timestamp = DateTime.utc(
-    2026,
-    3,
-    4,
-    7,
-    12,
-    15,
-    199,
-    884,
   );
 
   /// Name
@@ -355,8 +343,8 @@ sealed class Pubspec {
 
   /// Environment
   static const Map<String, String> environment = <String, String>{
-    'sdk': '>=3.10.0 <4.0.0',
-    'flutter': '>=3.38.0',
+    'sdk': '>=3.14.0 <4.0.0',
+    'flutter': '>=3.50.1',
   };
 
   /// Platforms
@@ -426,6 +414,8 @@ sealed class Pubspec {
     'flutter': <String, Object>{
       'sdk': r'flutter',
     },
+    'cupertino_ui': r'^1.0.0',
+    'material_ui': r'^1.0.0',
     'meta': r'^1.9.0',
     'collection': r'^1.19.0',
   };
@@ -438,11 +428,11 @@ sealed class Pubspec {
     'flutter_test': <String, Object>{
       'sdk': r'flutter',
     },
-    'flutter_localizations': <String, Object>{
-      'sdk': r'flutter',
-    },
     'flutter_lints': r'^6.0.0',
     'build_runner': r'^2.4.15',
+    'crypto': r'^3.0.5',
+    'xml': r'^6.6.1',
+    'pub_semver': r'^2.1.4',
     'mockito': r'^5.4.5',
     'l': r'^5.0.1',
   };
@@ -499,6 +489,23 @@ sealed class Pubspec {
     'dependencies': dependencies,
     'dev_dependencies': devDependencies,
     'dependency_overrides': dependencyOverrides,
+    'flutter': <String, Object>{
+      'assets': <Object>[
+        r'{path: assets/fonts/TwemojiCountryFlags.ttf, platforms: [windows]}',
+      ],
+      'licenses': <Object>[
+        r'assets/fonts/TwemojiCountryFlags.LICENSE.md',
+        r'assets/licenses/libphonenumber-LICENSE.txt',
+        r'assets/licenses/libphonenumber-NOTICE.md',
+      ],
+      'shaders': <Object>[
+        r'assets/shaders/scroll_edge.frag',
+        r'assets/shaders/scroll_edge_contribution.frag',
+        r'assets/shaders/scroll_edge_separated.frag',
+        r'assets/shaders/scroll_edge_windows.frag',
+        r'assets/shaders/scroll_edge_windows_separated.frag',
+      ],
+    },
   };
 
 }
