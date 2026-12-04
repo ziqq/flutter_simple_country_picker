@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.0.0-dev.3
 - **FIXED**: the selected country checkmark uses the picker accent color
 - **FIXED**: use the full theme padding between the header close button and the first list content
+- **FIXED**: the mobile example uses the standard Cupertino screen background in both themes
 
 ## 1.0.0-dev.2
 - **CHANGED**: flat country lists and search results use the same inset section style as grouped lists

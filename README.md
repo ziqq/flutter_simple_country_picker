@@ -57,10 +57,10 @@ showCountryPicker(
 
 ## Getting Started
 
-Install the `1.0.0-dev.2` prerelease to try the updated picker:
+Install the `1.0.0-dev.3` prerelease to try the updated picker:
 
 ```sh
-flutter pub add flutter_simple_country_picker:1.0.0-dev.2 material_ui
+flutter pub add flutter_simple_country_picker:1.0.0-dev.3 material_ui
 ```
 
 Add `cupertino_ui` as a direct dependency when your application imports its
